@@ -1,0 +1,101 @@
+# CHANGELOG
+
+> 项目：课脉 · ClassFlow 2.0
+> 作者：2548403007戴欣阳
+> 说明：按传统「Keep a Changelog」的「改动文件 / 改动原因 / 验证命令 / 结果」四要素记录每一项可验收改动；条目顺序与实施顺序一致，不记录日期与版本号。
+
+## [feat(roster)] A1 名单导入健壮性
+
+- **改动文件**：`05-实施成果/server/roster.mjs`、`05-实施成果/server/app.mjs`（`/api/classrooms/:id/roster/preview`、`.../import`、`.../roster`）、`05-实施成果/public/js/teacher.mjs`（名单预览结果渲染与名单表）、`05-实施成果/public/index.html` 无改动（与名单无关）
+- **改动原因**：v1.0 的 `parseRosterText()` 不校验重复学号、非法学号与专业缺失，导入后也没有「成功 N 行 / 跳过 M 行」的反馈（痛点 P1）。新实现 `splitFields()` 支持英文逗号 / 中文逗号 / 制表符 / 引号 / 空白分隔；对 `BAD_COLUMNS`、`BAD_ID`、`BAD_NAME`、`DUPLICATE_EXISTING`、`DUPLICATE_IN_FILE`、`DEFAULT_MAJOR` 六类情况给出原始行号与中文说明；专业为空填「未填写」并返回 `defaulted: true`；导入只写 `accepted` 行并在事务中记录 `import_batches`。
+- **验证命令**：`node --test "tests/roster.test.mjs"`；`node --check server/roster.mjs`
+- **结果**：4 项测试通过（多分隔符 / 专业缺省 / 汇总文本、非法与重复行号提示、入库去重与 `import_batches` 记录、500 行解析 ≤1 秒）；语法检查通过。
+
+## [feat(roster)] 出勤状态持久化（A5 的 5 子系统基础）
+
+- **改动文件**：`05-实施成果/server/db.mjs`（`students.attendance` 六态 CHECK、`note`、`UNIQUE(classroom_id, student_no)`）、`05-实施成果/server/app.mjs`（`PATCH /api/classrooms/:id/students/:sid`）、`05-实施成果/public/js/teacher.mjs`（名单表出勤下拉与备注保存）
+- **改动原因**：v1.0 把考勤只写进浏览器 `localStorage`，换设备即丢失（痛点 P2）。改为服务端 SQLite 持久化，非法状态返回 400「出勤状态不合法」，每次修改写 `attendance_update` 事件供学生端同步。
+- **验证命令**：`node --test "tests/api.test.mjs"`（含点名用例中的出勤补丁断言）
+- **结果**：通过。修改「缺勤」后重新查询名单仍为该状态，非法状态「旷课」返回 400；被标为「缺勤」的学生不进入随机点名候选池。
+
+## [feat(sync)] A2 云端互动可靠性（游标去重、退避、降级、单定时器）
+
+- **改动文件**：`05-实施成果/public/js/sync-core.mjs`（`mergeMessages()`、`Poller`）、`05-实施成果/server/app.mjs`（`GET /api/classrooms/:id/sync`）、`05-实施成果/public/js/teacher.mjs`、`05-实施成果/public/js/student.mjs`（接入 `Poller`、状态胶囊、`visibilitychange` 触发 `wake()`）
+- **改动原因**：v1.0 约 2 秒轮询没有去重、没有失败降级、定时器可能叠加（痛点 P4）。新实现：`mergeMessages()` 只接受 `id > lastId` 且未在 `seen` 集合中的消息；`Poller` 每次 `#schedule()` 先清理旧定时器再挂新定时器；失败按 `min(5000, 1500 × 2^failures)` 退避；连续失败 3 次进入 `degraded` 并停止自动请求；`wake()` 立即补拉并恢复 `active`。
+- **验证命令**：`node --test "tests/sync.test.mjs"`；`node --test "tests/api.test.mjs"`
+- **结果**：4 项单元测试通过（去重合并、start 不叠加、失败降级与退避 3000/5000ms、wake 恢复补拉）；集成测试验证增量同步游标与隐藏弹幕过滤。
+
+## [feat(auth)] A3 教师身份改进（scrypt 哈希 + HttpOnly 会话 + 登录限流）
+
+- **改动文件**：`05-实施成果/server/auth.mjs`、`05-实施成果/server/http-util.mjs`（`makeSessionCookie` / `makeClearCookie`）、`05-实施成果/server/app.mjs`（`/api/auth/login`、`/api/auth/logout`、`/api/auth/me`、`teacherSession()`、`studentSession()`）、`05-实施成果/tools/set-password.mjs`、`05-实施成果/classflow.config.example.json`（`teacher.passwordHash: ""`）、`05-实施成果/public/index.html`（登录表单与安全边界说明）、`05-实施成果/public/js/index.mjs`
+- **改动原因**：v1.0 教师口令以明文写在脚本里由前端比对，查看源码即可绕过（痛点 P3）。新实现移除前端比对；口令只以 `scrypt$16384$8$1$salt$hash` 存放服务端配置；登录成功后签发 24 字节随机会话令牌写入 `sessions` 表并下发 `HttpOnly; SameSite=Lax; Max-Age=43200` 的 `cf_teacher` Cookie；同一 IP 60 秒内失败 5 次后返回 429；所有教师接口由 `teacherSession()` 统一鉴权，学生 Cookie 一律 401。
+- **验证命令**：`node --test "tests/auth.test.mjs"`；`node --test "tests/security.test.mjs"`
+- **结果**：通过。scrypt 哈希格式与校验正确、错误口令 401、5 次后 429、登录响应含 HttpOnly Cookie 且不含明文、登出后会话失效、学生 Cookie 访问教师接口 401、未配置口令 503；安全测试 4 项全部通过（源码/模板/控制台/前端无凭据形态）。
+
+## [feat(stats)] A4 答题统计增强与 CSV 导出
+
+- **改动文件**：`05-实施成果/server/stats.mjs`（`computeStats()`、`statsToCsv()`）、`05-实施成果/server/app.mjs`（`GET /api/classrooms/:id/questions/:qid/stats`、`.../stats.csv`）、`05-实施成果/public/js/teacher.mjs`（`#questionCard` 统计条形图、收题、撤回、导出按钮）
+- **改动原因**：v1.0 `showStats()` 只有简单计数、无空态、不能导出（痛点 P5）。新实现返回总作答、在册人数、未作答人数、正确人数、正确率（1 位小数）与各选项人数 / 占比 / 是否正确；无作答返回 `empty=true`、`correctRate=null` 且接口 200；CSV 以 UTF-8 BOM 开头，Excel 可直接打开中文。
+- **验证命令**：`node --test "tests/stats.test.mjs"`；`node --test "tests/api.test.mjs"`
+- **结果**：通过。空状态、3 人 2 正确 66.7%、未作答人数、CSV 字节以 `EF BB BF` 开头且包含 `A,3,1,50%,否` 与 `B,4,1,50%,是` 等断言全部通过。
+
+## [feat(question)] 随堂题状态机、答案隔离与防重复作答
+
+- **改动文件**：`05-实施成果/server/db.mjs`（`questions.status` CHECK、`responses UNIQUE(question_id, student_id)`）、`05-实施成果/server/cloud-gateway.mjs`（`publishQuestion` / `closeQuestion` / `withdrawQuestion` / `submitAnswer` / `studentQuestion` / `getStudentState`）、`05-实施成果/public/js/student.mjs`、`05-实施成果/public/js/teacher.mjs`
+- **改动原因**：答题机会均等与答案隔离是公平性要求（痛点 P7）。实现：进行中题目对学生对象不含 `answerKey` / `explain`，收题后才在 `lastClosed` 下发；重复作答 409、已收题 410「已收题」、已撤回 410「已撤回」、非法选项 400；**发布新题时自动收起上一道进行中的题**（写 `question_close` 事件并带 `reason:"superseded"`），保证同一课堂同一时刻只有一道进行中的题。
+- **验证命令**：`node --test "tests/api.test.mjs"`
+- **结果**：通过。集成用例覆盖发题 → 学生态无答案 → 作答 → 重复 409 → 收题后 410 → 收题后可见答案与对错 → 撤回题学生端不可见 → 发布 q3 后 q2 自动 `closed`。
+
+## [feat(archive)] A5 过程化课堂数据入仓（本地快照 + GitHub 单提交推送）
+
+- **改动文件**：`05-实施成果/server/archive.mjs`、`05-实施成果/server/app.mjs`（`POST /api/classrooms/:id/archive/export`、`.../push`、`GET .../archive/jobs`）、`05-实施成果/public/js/teacher.mjs`（数据归档分区）、`05-实施成果/classflow.config.example.json`（`archive.repo/branch/token`）
+- **改动原因**：v1.0 只手工上传名单 JSON，弹幕 / 题目 / 答卷未入仓、无隐私处理（痛点 P6）。实现：`buildSnapshot()` 生成 7 个文件并脱敏（学号假名 `stu_` + sha256 前 10 位、明文学号仅末 2 位、姓名不导出、长数字串脱敏、进行中题目 `answer_key` 留空）；`exportLocalSnapshot()` 写入 `data/snapshots/<YYYY-MM-DD>_<课堂码>/<HHMMSS>/` 并记录 `archive_jobs`；`pushArchiveToGithub()` 先比较 `digest` 与最近一次 `pushed` 作业，相同则返回 `unchanged` 不请求 GitHub，不同则经 Git Data API 以 blobs → trees → commits → PATCH ref（`force:false`）单次提交 7 个文件，冲突（422/409/fast-forward）重取 HEAD 最多 3 次，最终失败返回 502 中文原因并保留本地快照。
+- **验证命令**：`node --test "tests/archive.test.mjs"`；`node --test "tests/api.test.mjs"`
+- **结果**：通过。脱敏函数与 digest 确定性、mock GitHub 单提交 7 文件、无变化不重复推送、冲突重试 `attempts=2`、连续冲突 3 次返回 502 且本地 7 文件仍在、未配置仓库/Token 返回 400 且零网络请求全部通过。
+
+## [feat(fairness)] 可复核随机点名与公平审计
+
+- **改动文件**：`05-实施成果/server/rollcall.mjs`、`05-实施成果/server/audit.mjs`、`05-实施成果/server/app.mjs`（`POST .../rollcall`、`POST .../rollcall/:rid/verify`、`GET .../rollcalls`、`GET .../audit`、`POST /api/student/rollcall/:rid/confirm`）、`05-实施成果/public/js/teacher.mjs`（随机点名与公平审计分区）、`05-实施成果/public/js/student.mjs`（被点时「我在这里」、底部「点名」标签）
+- **改动原因**：v1.0 无点名、无公平审计（痛点 P7）。实现：候选池为出勤「正常 / 迟到」按学号升序；优先从历史被点次数最少的一组抽取；保存 `seed / pool / verify` 并可逐轮复算；仅被点学生能确认（其他人 403、重复 409）；审计列出秒答（<1500ms）、同设备多学号、预警弹幕、偏难题（≥2 人且正确率 <40%）四类线索并随结果返回规则原文，只提示不自动判罚。
+- **验证命令**：`node --test "tests/api.test.mjs"`（点名与审计用例覆盖在集成测试文件中）
+- **结果**：通过。点名创建即 `verify.pass=true`；非被点学生确认 403、被点学生确认 200、重复确认 409；第二轮被点者与第一轮不同；审计四类线索均列出。
+
+## [feat(ui)] 全新页面布局（教师侧边栏 6 分区 + 学生底部 4 标签）
+
+- **改动文件**：`05-实施成果/public/css/app.css`、`05-实施成果/public/index.html`、`05-实施成果/public/teacher.html`、`05-实施成果/public/student.html`、`05-实施成果/public/js/api.mjs`、`05-实施成果/public/js/ui-util.mjs`、`05-实施成果/public/js/index.mjs`、`05-实施成果/public/js/teacher.mjs`、`05-实施成果/public/js/student.mjs`
+- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；同时为避免与旧提交物雷同，页面结构与交互全部重新设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 6 个分区 + 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 4 标签，`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
+- **验证命令**：`node --check public/js/*.mjs`；冒烟脚本 `curl` 访问 `/`、`/teacher.html`、`/student.html`、`/css/app.css`、`/js/teacher.mjs`
+- **结果**：语法检查通过；冒烟输出 5 个资源全部 200，`/classflow-alive` 返回 204；`tests/api.test.mjs` 页面与路径穿越用例通过。
+
+## [test] 自动化测试套件与缺陷修复
+
+- **改动文件**：`05-实施成果/tests/helpers.mjs`、`roster.test.mjs`、`sync.test.mjs`、`auth.test.mjs`、`stats.test.mjs`、`api.test.mjs`、`archive.test.mjs`、`security.test.mjs`、`05-实施成果/package.json`（`test` 脚本改为 `node --test "tests/*.test.mjs"`）
+- **改动原因**：为 D6 提供可重复运行的证据，并覆盖 A1–A5 的关键验收点与安全边界。
+- **验证命令**：`npm test`（等价于 `node --test "tests/*.test.mjs"`）
+- **结果**：31 项测试全部通过（`evidence/test-output.txt`）。测试期间发现并修复的真实缺陷见 `docs/06-测试报告.md` 第 3 节：
+  1. `server/roster.mjs` 误引用不存在的 `./util-shim.mjs` 导致模块加载失败 → 改为 `./util.mjs` 与 `./db.mjs`；
+  2. `server/archive.mjs` 把导出时刻 `exported_at` 写进 `summary.csv`，导致同一份数据每次导出 `digest` 都变化、`unchanged` 幂等去重永远失效 → 移除 `summary.csv` 的 `exported_at`（导出时刻只保留在 `manifest.json.exportedAt`），修复后 TC-18 通过；
+  3. `server/app.mjs` 的 `/sync` 未按角色过滤事件，学生视角可能收到教师专属的 `answer_submit` → 仅教师视角追加该事件；
+  4. `server/cloud-gateway.mjs` 的 `fetchDanmaku()` 原来把完整学号 `senderNo` 原样下发给学生视角，学生可在同步响应中看到同班同学的学号 → 学生视角改为打码 `******01` 并下发 `mine` 标记（`public/js/student.mjs` 改用 `mine` 高亮本人消息），教师视角保持完整学号；同步补充测试断言。
+
+## [chore] 仓库规范与配置模板
+
+- **改动文件**：`.gitignore`、`05-实施成果/package.json`、`05-实施成果/classflow.config.example.json`、`05-实施成果/data/.gitkeep`、`README.md`、`05-实施成果/README.md`
+- **改动原因**：防止本机凭据、SQLite 数据与快照进入版本库；提供零依赖启动与测试脚本；说明项目结构与交付物索引。
+- **验证命令**：`git status --short`；`node --test "tests/security.test.mjs"`
+- **结果**：`.gitignore` 排除 `classflow.config.json`、`05-实施成果/data/*`（保留 `.gitkeep`）、`*.bak`、`*.log`；安全测试通过；仓库中仅保留字段为空的配置模板。
+
+## [docs] D1–D8 交付文档
+
+- **改动文件**：`docs/01-规划与可行性.md`、`docs/02-需求分析.md`、`docs/03-总体设计.md`、`docs/04-详细设计.md`、`docs/06-测试报告.md`、`docs/07-部署交付.md`、`docs/08-AI交互过程证明.md`、`08-AI交互过程证明/.gitkeep`、`CHANGELOG.md`
+- **改动原因**：按课程期末上机考试设计要求完成 8 个交付物中的前 7 个，D8 按真实交互如实声明并预留原始记录附件位。
+- **验证命令**：文档中每条追踪矩阵编号与源码文件 / 测试用例逐一核对（见 D2 §5 与 D6 用例表）；Mermaid 代码块用围栏格式直接可读
+- **结果**：8 份文档齐全；D7 的现场演示记录表与时间日志留待本人现场填写，D8 原始对话导出待本人从真实对话客户端导出后放入 `08-AI交互过程证明/`（不补造、不伪造）。
+
+## 过程化课堂数据入仓说明（C 版本管理与数据留存）
+
+- **路径**：GitHub 归档仓库 `classroom-data/<YYYY-MM-DD>_<课堂码>/<HHMMSS>/`，每次 7 个文件（`roster.csv`、`messages.csv`、`questions.csv`、`answers.csv`、`rollcalls.csv`、`summary.csv`、`manifest.json`）；本地副本在 `05-实施成果/data/snapshots/`（被 `.gitignore` 排除）。
+- **格式**：6 张 UTF-8 CSV（无 BOM，便于 git diff 与脚本处理；答题统计导出 CSV 另带 BOM 以适配 Excel）；`manifest.json` 为 2 空格缩进 JSON，`schema = "kemai-classroom-archive/1.0"`。
+- **字段**：见 `docs/04-详细设计.md` §2.3 字段口径表。
+- **提交频率**：教师手动触发，建议每堂课结束推送一次；课中可只导出本地快照。相同 `digest` 不重复提交；提交信息格式 `chore(archive): 课堂快照 <课堂码> <HHMMSS>`。
+- **隐私处理**：不导出姓名；学号假名化（`stu_` + sha256 前 10 位）且明文学号仅保留末 2 位；备注 / 弹幕长数字脱敏并截断；进行中题目答案列留空；`manifest.privacy` 自描述规则。

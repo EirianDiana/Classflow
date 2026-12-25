@@ -1,0 +1,67 @@
+# 课脉 · ClassFlow 2.0（isad-classflow-2548403007）
+
+> 《信息系统分析与设计》期末上机考试提交仓库
+> 作者：2548403007戴欣阳
+
+## 项目简介
+
+本项目以课程组发放的 ClassFlow v1.0 模糊原型为基线，**重新设计并独立实现**了一套面向真实课堂的互动与过程数据平台「课脉 · ClassFlow 2.0」：浏览器端原生 HTML/CSS/ESM + Node.js 零第三方依赖服务端 + 本地 SQLite 事实源 + GitHub 归档仓库快照。它覆盖名单导入健壮性（A1）、轮询同步可靠性（A2）、教师身份改进（A3）、答题统计增强（A4）、过程化课堂数据入仓（A5），并额外实现可复核随机点名与公平审计（重点方向 2）。
+
+> 说明：本仓库不包含此前基于他人作品整理的旧版作业的任何代码与文档；旧版作业保存在其他目录与仓库，相关情况由本人向任课教师如实说明。
+
+## 交付物索引
+
+| 编号 | 交付物 | 位置 |
+| --- | --- | --- |
+| D1 | 规划与可行性报告 | [`docs/01-规划与可行性.md`](docs/01-规划与可行性.md) |
+| D2 | 需求分析说明书 | [`docs/02-需求分析.md`](docs/02-需求分析.md) |
+| D3 | 总体设计说明书 | [`docs/03-总体设计.md`](docs/03-总体设计.md) |
+| D4 | 详细设计说明书 | [`docs/04-详细设计.md`](docs/04-详细设计.md) |
+| D5 | 实施成果 + 变更说明 | [`05-实施成果/`](05-实施成果/) + [`CHANGELOG.md`](CHANGELOG.md) |
+| D6 | 测试报告 | [`docs/06-测试报告.md`](docs/06-测试报告.md)（证据：`05-实施成果/evidence/`） |
+| D7 | 部署交付手册 | [`docs/07-部署交付.md`](docs/07-部署交付.md) |
+| D8 | AI 交互过程证明 | [`docs/08-AI交互过程证明.md`](docs/08-AI交互过程证明.md)（原始附件目录：`08-AI交互过程证明/`） |
+
+## 快速开始
+
+```bash
+cd 05-实施成果
+npm run set-password -- "你的课堂口令"   # 至少 8 位；只写入 scrypt 哈希
+npm start                                # 默认 http://127.0.0.1:3000/ （端口占用自动顺延）
+npm test                                 # 31 项自动化测试
+```
+
+- 运行环境：Node.js ≥ 22.5（开发与验证使用 v24.24.0），零第三方依赖，无需 `npm install`。
+- 教师工作台：`http://127.0.0.1:<端口>/`；学生端：`http://<教师电脑局域网 IP>:<端口>/`（用 6 位课堂码 + 学号 + 姓名进入）。
+- 归档到 GitHub（可选）：编辑 `05-实施成果/classflow.config.json` 的 `archive.repo` / `archive.branch` / `archive.token`（本机配置已被 `.gitignore` 排除，仓库只留字段为空的 `classflow.config.example.json`）。
+
+## 目录结构
+
+```text
+isad-classflow-2548403007/
+├─ README.md                    本文件
+├─ CHANGELOG.md                 D5 变更说明（改动文件 / 原因 / 验证命令 / 结果）
+├─ .gitignore                   排除本机配置、运行数据与日志
+├─ docs/                        D1–D4、D6–D8 文档
+├─ 08-AI交互过程证明/           D8 原始对话导出 / 截图附件目录（待本人导出后放入）
+└─ 05-实施成果/
+   ├─ README.md                 运行与模块说明
+   ├─ package.json              start / set-password / test 脚本（零依赖）
+   ├─ classflow.config.example.json  配置模板（敏感字段为空）
+   ├─ server/                   13 个服务端 ESM 模块
+   ├─ public/                   入口页 / 教师工作台 / 学生端 + CSS + 6 个前端 ESM
+   ├─ tools/set-password.mjs    写入教师口令 scrypt 哈希
+   ├─ tests/                    7 个测试文件 + helpers（31 项测试）
+   ├─ evidence/                 test-output.txt、smoke-output.txt
+   └─ data/                     .gitkeep（运行数据与快照不入库）
+```
+
+## 完成情况与待本人完成事项
+
+- 已完成并验证：31 项自动化测试全部通过（`05-实施成果/evidence/test-output.txt`）；真实启动冒烟 14 步通过（`05-实施成果/evidence/smoke-output.txt`）；28 个 ESM 文件 `node --check` 全部通过；D1–D7 文档与 D8 证明文档已完成。
+- **须由本人完成、当前留空未编造**：
+  1. 在 GitHub 创建公开仓库并推送本目录的 `main` 分支（建议仓库名 `isad-classflow-2548403007`）；
+  2. 从真实对话客户端导出 AI 原始交互记录 / 截图，按 `docs/08-AI交互过程证明.md` §2 的编号放入 `08-AI交互过程证明/` 并更新附件状态；
+  3. 课堂现场演示与验证后，填写 `docs/07-部署交付.md` §1.5 记录表（演示时间、地点、验证人、运行结果、提问答复、签字）与 §4 时间日志；
+  4. 在课程指定仓库提交 GitHub Issue：标题 `[期末上机] 2548403007-戴欣阳`，正文包含本仓库完整 https 链接、D8 路径与现场验证情况；
+  5. 就旧版作业（基于他人作品）的情况向任课教师如实说明。
