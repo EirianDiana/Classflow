@@ -1,8 +1,8 @@
 {
   "name": "kemai-classflow",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "课脉 · 课堂互动与过程数据平台（ClassFlow 重构版）",
+  "description": "课脉 · 课堂互动与过程数据平台（ClassFlow）",
   "type": "module",
   "engines": {
     "node": ">=22.5.0"

@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title ClassFlow 2.0 - Keep this window open during class (Ctrl+C to stop)
+title ClassFlow - Keep this window open during class (Ctrl+C to stop)
 
 set "NODE_EXE="
 if exist "runtime\node.exe" set "NODE_EXE=runtime\node.exe"

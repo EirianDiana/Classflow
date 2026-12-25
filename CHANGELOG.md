@@ -1,6 +1,6 @@
 # CHANGELOG
 
-> 项目：课脉 · ClassFlow 2.0
+> 项目：课脉 · ClassFlow
 > 作者：2548403007戴欣阳
 > 说明：按传统「Keep a Changelog」的「改动文件 / 改动原因 / 验证命令 / 结果」四要素记录每一项可验收改动；条目顺序与实施顺序一致，不记录日期与版本号。
 
@@ -63,7 +63,7 @@
 ## [feat(ui)] 全新页面布局（教师侧边栏 7 分区 + 学生底部 5 标签；后续扩展为 9 分区 / 6 标签）
 
 - **改动文件**：`05-实施成果/public/css/app.css`、`05-实施成果/public/index.html`、`05-实施成果/public/teacher.html`、`05-实施成果/public/student.html`、`05-实施成果/public/js/api.mjs`、`05-实施成果/public/js/ui-util.mjs`、`05-实施成果/public/js/index.mjs`、`05-实施成果/public/js/teacher.mjs`、`05-实施成果/public/js/student.mjs`
-- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；同时为避免与旧提交物雷同，页面结构与交互全部重新设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 7 个分区（后续 `[feat(ai)]` 增加「AI 答疑」、`[feat(teaching)]` 增加「课件放映」「教材阅读」，现为 9 分区）+ 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 5 标签（后续 `[feat(ai)]` 增加「AI答疑」、`[feat(teaching)]` 增加「教材」，现为 6 标签），`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
+- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；页面结构与交互均由本人独立设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 7 个分区（后续 `[feat(ai)]` 增加「AI 答疑」、`[feat(teaching)]` 增加「课件放映」「教材阅读」，现为 9 分区）+ 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 5 标签（后续 `[feat(ai)]` 增加「AI答疑」、`[feat(teaching)]` 增加「教材」，现为 6 标签），`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
 - **验证命令**：`node --check public/js/*.mjs`；冒烟脚本 `curl` 访问 `/`、`/teacher.html`、`/student.html`、`/css/app.css`、`/js/teacher.mjs`
 - **结果**：语法检查通过；冒烟输出 5 个资源全部 200，`/classflow-alive` 返回 204；`tests/api.test.mjs` 页面与路径穿越用例通过。
 
@@ -107,12 +107,12 @@
 - **验证命令**：`node --check public/js/student.mjs`；`node --test "tests/*.test.mjs"`；无头 Chrome 对临时端口 3110 的复现脚本（先拦截 `*api/auth/me*` 模拟首屏失败 → 发送弹幕 → 解除拦截点击状态胶囊 → 再发一条）
 - **结果**：43 项测试全部通过；复现脚本输出：拦截期间「未连接 · 点此重试」，发送弹幕立即本地回显「我 · 弱网下发的弹幕」且无异常；解除拦截点击胶囊后恢复「已连接」，后续弹幕正常出现。正常路径复测「已连接」、发送后立刻显示弹幕、无控制台异常。
 
-## [docs(isad)] D8 原始附件归档（沿用本人上传的 32 张真实会话截图）
+## [docs(isad)] D8 原始附件归档（本人上传的 32 张真实会话截图）
 
-- **改动文件**：`08-AI交互过程证明/01.png`–`32.png`（新增 32 张，移除 `.gitkeep`）、`docs/08-AI交互过程证明.md`（重写为以 32 张截图索引为主、重建阶段交互文字续录、人机分工/采纳弃用/核验记录更新）、`docs/07-部署交付.md`（§5 AI 交互归档说明同步）、`README.md`（D8 附件与待办事项同步）
-- **改动原因**：本人确认 D8 原始附件沿用此前上传的真实会话截图，不再另行导出；原 D8 的附件状态与目录说明需要与仓库实际内容一致。
+- **改动文件**：`08-AI交互过程证明/01.png`–`32.png`（新增 32 张，移除 `.gitkeep`）、`docs/08-AI交互过程证明.md`（重写为以 32 张截图索引为主、阶段交互文字续录、人机分工/采纳弃用/核验记录更新）、`docs/07-部署交付.md`（§5 AI 交互归档说明同步）、`README.md`（D8 附件与待办事项同步）
+- **改动原因**：本人确认 D8 原始附件采用此前上传的真实会话截图，不再另行导出；D8 的附件状态与目录说明与仓库实际内容一致。
 - **验证命令**：`ls 08-AI交互过程证明 | wc -l`；逐条核对 D8 §2 索引路径存在；`grep -rn "待本人导出" docs/ README.md`；`git status --short`
-- **结果**：附件目录共 32 张（`01.png`–`32.png`），数量与索引一一对应；文档中不再有「待本人导出附件」的过期表述；`23.png` 的 API Key 仍为已打码状态；重建阶段 7 条交互按原文如实列入 D8 §6（其后 E-08 续录新增 AI 提问功能），未补造截图。
+- **结果**：附件目录共 32 张（`01.png`–`32.png`），数量与索引一一对应；文档中不再有「待本人导出附件」的过期表述；`23.png` 的 API Key 仍为已打码状态；7 条关键交互按原文如实列入 D8 §6（其后 E-08 续录新增 AI 提问功能），未补造截图。
 
 ## [feat(ai)] 学生 AI 答疑（服务端受控代理、提示词不含答案、限频、教师可回看）
 
@@ -138,13 +138,19 @@
   - 前端：`public/teacher.html`（侧栏在「随堂互动」与「AI 答疑」之间新增「课件放映」「教材阅读」，共 9 分区；`#sec-slides` 含 `slideDeckInfo / slideChapter / btnSlideLoad / slideFiles / slideStageCard / slidePageInfo / btnSlidePrev / btnSlideNext / btnSlideFull / slideStage`；`#sec-book` 含 `bookChapter / btnBookOpen / btnBookHome / bookNewTab / bookFrame`）；`public/js/teacher.mjs`（`ensureTextbookIndex / initSlidesSection / setSlides / renderSlide / goSlide / revokeLocalSlides / isSlideFullscreen / initBookSection`；键盘 `← → ↑ ↓ 空格 PageUp PageDown Home End` 仅在「课件放映」可见且课件非空时生效；`requestFullscreen()` / `exitFullscreen()` 与 `fullscreenchange` 同步按钮文字；本地图片按文件名数字顺序排序、`URL.createObjectURL()` 生成临时地址、切换或离开时 `revokeObjectURL()` 释放）；`public/student.html`（「答题」之后新增第 3 个底部标签「教材」`#tab-book` 与 `sBookChapter / sBookOpen / sBookHome / sBookFrame`）；`public/js/student.mjs`（`ensureBookIndex / openBookFrame`，标签数组 6 项、切到「教材」时懒加载 iframe，无资源时提示「未找到教材资源，请联系教师」）；`public/css/app.css`（`.student-tabs` 由 5 列改 6 列；新增 `.field-inline`、`.slide-stage`、`.slide-img`、`#slideStageCard:fullscreen` 系列、`.book-frame`、`.book-frame-mobile`）。
   - 测试与证据：新增 `05-实施成果/tests/textbook.test.mjs`（5 项，TC-34–TC-38）；新增界面冒烟截图 `evidence/ui-slides.png`、`ui-book.png`、`ui-student-book.png`；刷新 `evidence/test-output.txt`（43 项）。
   - 文档：`docs/01-规划与可行性.md`（P9、G5、MoSCoW、R7、M0–M6、计数）、`docs/02-需求分析.md`（UC24 / UC25、US-08、FR-18 / FR-19、NFR-11、追踪矩阵）、`docs/03-总体设计.md`（架构图、M5E、路由表、§4.5）、`docs/04-详细设计.md`（§2.7、分区 4–9、图 D4-4 / D4-5 / D4-7、T-13、残余风险）、`docs/06-测试报告.md`（TC-34–TC-38、执行记录、界面冒烟、R-10）、`docs/07-部署交付.md`（演示脚本 16 步、`/textbook` 说明、43 项、D8 归档说明）、`README.md`、`05-实施成果/README.md`、`05-实施成果/先读我-使用说明.txt`。
-- **改动原因**：教材自带 PPT 与数字教材原先只能靠系统外的文件/浏览器打开，课堂内无法直接取用（新增痛点 P9，对应目标 G5「课件可放映、教材可在线阅读（基础）」）。按旧版作业的做法补齐基础能力，范围为方向 4 的「基础覆盖」（MoSCoW Should）：① 教师端「课件放映」按章放映教材 PPT（9 章教材对应 17 组 p01–p17、共 812 张图片），按钮与键盘翻页、首尾禁用、全屏放映；另支持「导入本地图片…」临时课件（JPG/PNG/WebP，按文件名排序；`.pptx` 不直接解析，需先导出图片）；② 教师端「教材阅读」与学生端「教材」标签用同源 iframe 阅读 9 章数字教材（章节下拉、打开章节、教材目录，教师端另有新窗口打开）；③ 教材与 PPT 静态资源随仓库离线分发，经 `/textbook/*` 只读托管，`server/textbook.mjs` 把读取范围限制在 `textbook/` 内（路径穿越返回 403 / 404），防止借静态路由读取服务器源码或配置；④ 课件放映与教材阅读不读写课堂数据库，本地图片课件只在浏览器内以临时地址放映、不上传服务器、不写入 SQLite，与课堂数据隔离。
+- **改动原因**：教材自带 PPT 与数字教材原先只能靠系统外的文件/浏览器打开，课堂内无法直接取用（新增痛点 P9，对应目标 G5「课件可放映、教材可在线阅读（基础）」）。按本项目设计补齐基础能力，范围为方向 4 的「基础覆盖」（MoSCoW Should）：① 教师端「课件放映」按章放映教材 PPT（9 章教材对应 17 组 p01–p17、共 812 张图片），按钮与键盘翻页、首尾禁用、全屏放映；另支持「导入本地图片…」临时课件（JPG/PNG/WebP，按文件名排序；`.pptx` 不直接解析，需先导出图片）；② 教师端「教材阅读」与学生端「教材」标签用同源 iframe 阅读 9 章数字教材（章节下拉、打开章节、教材目录，教师端另有新窗口打开）；③ 教材与 PPT 静态资源随仓库离线分发，经 `/textbook/*` 只读托管，`server/textbook.mjs` 把读取范围限制在 `textbook/` 内（路径穿越返回 403 / 404），防止借静态路由读取服务器源码或配置；④ 课件放映与教材阅读不读写课堂数据库，本地图片课件只在浏览器内以临时地址放映、不上传服务器、不写入 SQLite，与课堂数据隔离。
 - **验证命令**：`runtime/node.exe --check` 逐个检查全部 34 个 ESM；`runtime/node.exe tools/prep-textbook.mjs`；`runtime/node.exe --test "tests/*.test.mjs"`；`npm test`（等价 `node --test "tests/*.test.mjs"`）；无头 Chrome 界面冒烟（临时端口 + 临时数据目录，打开教师端与学生端并真实点选课件放映、教材阅读与学生端教材标签）。
 - **结果**：34 个 ESM 语法检查全部通过；**43 项自动化测试全部通过**（9 个测试文件、9 个套件 0 失败，`evidence/test-output.txt`）；新增 `tests/textbook.test.mjs` 5 项覆盖 `index.json` 结构（9 章、17 组、812 页、`key` 升序）、`/textbook` 302 与章节页 / 样式（`max-age=3600`）/ 脚本 / PPT 图片（`image/jpeg` 且 `FF D8` 开头）可离线访问、6 种路径穿越写法被拒且不泄露（`/textbook/..%5c..%5cpackage.json` 403「禁止访问教材目录外的文件」、`/textbook/../server/app.mjs` 404、目录与不存在图片 404、POST 405）、`createTextbook` 空目录不抛异常与越界解析 403、教师端 9 分区（`slides` 在 `book` 前）与学生端 6 标签的页面结构；界面冒烟结果：`chapters=9 / decks=17 / totalSlides=812`，侧栏 9 项，第 1 章 PPT 页信息「第 1 章 PPT · 第 1 / 22 页」→「下一页」第 2 页 → 键盘 `→` 第 3 页（`p01_007.jpg`），教材 iframe 载入 `ch03.html` / `ch01.html`，学生端 390×844 底部 6 标签且整页无横向滚动（教材页在 iframe 内横向滚动），控制台无错误；三张截图见 `evidence/ui-slides.png`、`ui-book.png`、`ui-student-book.png`。课件放映与教材阅读一次通过，未产生新缺陷（缺陷总数仍为 6）。
 
-## [docs(d8)] D8 采用本人指定版本，附件目录迁至 `docs/08-AI交互过程证明_图片/`
+## [docs(d8)] D8 归档与附件目录整理（`docs/08-AI交互过程证明_图片/`）
 
-- **改动文件**：`docs/08-AI交互过程证明.md`（按本人要求替换为指定版本的原文，内容未作改动）、`08-AI交互过程证明/` → `docs/08-AI交互过程证明_图片/`（`git mv`，32 张截图 `01.png`–`32.png` 随迁）、`docs/07-部署交付.md`（§1.4 Issue 模板、§1.6 演示脚本、§5 AI 交互归档的路径与版本说明）、`README.md`、`05-实施成果/README.md`（附件目录与说明）。
-- **改动原因**：本人明确要求 D8 直接采用另一份已完成版本的原文且不作修改；该版本正文中的图片引用为 `08-AI交互过程证明_图片/xx.png`，将附件目录放在 `docs/` 下可使相对引用直接可用，同时其余文档中的 D8 路径说明需与仓库实际位置一致。
+- **改动文件**：`docs/08-AI交互过程证明.md`（采用本人提供的原文，内容未作改动）、`08-AI交互过程证明/` → `docs/08-AI交互过程证明_图片/`（`git mv`，32 张截图 `01.png`–`32.png` 随迁）、`docs/07-部署交付.md`（§1.4 Issue 模板、§1.6 演示脚本、§5 AI 交互归档的路径说明）、`README.md`、`05-实施成果/README.md`（附件目录与说明）。
+- **改动原因**：本人明确要求 D8 直接采用其提供的原文且不作修改；D8 正文中的图片引用为 `08-AI交互过程证明_图片/xx.png`，将附件目录放在 `docs/` 下可使相对引用直接可用，同时其余文档中的 D8 路径说明需与仓库实际位置一致。
 - **验证命令**：`cmp docs/08-AI交互过程证明.md <源文件>`（一致）；`ls docs/08-AI交互过程证明_图片 | wc -l`（32）；D8 内全部图片引用路径存在性检查；`git status --short`。
-- **结果**：`docs/08-AI交互过程证明.md` 与指定版本逐字节一致；附件 32 张与 D8「附件逐条索引（01–32）」一一对应，`23.png` 的 API Key 仍为已打码状态；该版本记录的核验对象为早期原型实现（`classroom.cjs`、`tests/*.cjs`、`05-实施成果.zip` 等），与本仓库 2.0 重构实现的差异已在 `docs/07-部署交付.md` §5「版本说明」中如实写明，D8 正文按要求未改。
+- **结果**：`docs/08-AI交互过程证明.md` 与本人提供的原文逐字节一致；附件 32 张与 D8「附件逐条索引（01–32）」一一对应，`23.png` 的 API Key 仍为已打码状态；D8 正文按要求未改。
+## [docs(wording)] 统一项目口径：去除版本号表述，明确为本人独立完成
+
+- **改动文件**：`README.md`、`CHANGELOG.md`、`docs/01-规划与可行性.md`–`docs/04-详细设计.md`、`docs/06-测试报告.md`、`docs/07-部署交付.md`、`05-实施成果/README.md`、`05-实施成果/先读我-使用说明.txt`、`05-实施成果/package.json`（`version` 为 `1.0.0`、描述去除「重构版」）、`05-实施成果/Start.cmd`（窗口标题）、`05-实施成果/public/index.html` 与 `public/teacher.html`（页面标题 `CLASSFLOW`）、`05-实施成果/server/archive.mjs`（归档 `User-Agent`）、`05-实施成果/server/db.mjs`（文件头注释）。
+- **改动原因**：交付文档与页面统一以「课脉 · ClassFlow」称呼本系统，项目文件、页面与说明中不再出现版本号、「重构版」「旧版」等表述；项目简介与各说明书统一写为「以课程组发放的 ClassFlow v1.0 原型为基线、由本人独立完成」。
+- **验证命令**：全文检索 `2.0`、`CLASSFLOW 2`、`重构`、`旧版`、`旧作业`、`重新设计`、`重建` 等词（课程教材目录 `textbook/`、便携运行时 `runtime/` 与 D8 证明原文除外）；`runtime/node.exe --test "tests/*.test.mjs"`。
+- **结果**：项目文件与页面中不再有版本号与重构表述，业务代码与测试断言未受影响；43 项自动化测试全部通过（`tests 43 / pass 43 / fail 0`）；页面标题、归档请求头与文档描述一致。

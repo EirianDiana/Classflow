@@ -296,7 +296,7 @@ export async function pushArchiveToGithub(
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github+json",
     "Content-Type": "application/json",
-    "User-Agent": "kemai-classflow-2.0",
+    "User-Agent": "kemai-classflow",
   };
 
   async function request(method, apiPath, body) {

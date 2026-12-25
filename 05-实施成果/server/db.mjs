@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 /**
- * 课脉 ClassFlow 2.0 本地事实源（SQLite）。
+ * 课脉 ClassFlow 本地事实源（SQLite）。
  * 所有课堂数据（名单、出勤、弹幕、题目、答卷、点名、AI 答疑、审计、归档作业）均落在此库。
  */
 export const SCHEMA_SQL = `
