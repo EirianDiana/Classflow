@@ -184,11 +184,25 @@
               </div>
             </div>
 
-            <div class="card">
-              <h3>弹幕流 <small class="muted" id="msgCount"></small></h3>
-              <p class="hint">每 1.5 秒增量同步；命中敏感词会标黄提示，教师可隐藏 / 恢复。</p>
-              <div id="msgList" class="msg-list">
-                <div class="empty-box">暂无弹幕</div>
+            <div class="stack">
+              <div class="card">
+                <h3>弹幕流 <small class="muted" id="msgCount"></small></h3>
+                <p class="hint">每 1.5 秒增量同步；命中敏感词会标黄提示，教师可隐藏 / 恢复。</p>
+                <div id="msgList" class="msg-list">
+                  <div class="empty-box">暂无弹幕</div>
+                </div>
+              </div>
+
+              <div class="card" id="bonusCard">
+                <h3>弹幕加分榜 <small class="muted" id="bonusSummary"></small></h3>
+                <p class="hint" id="bonusRule">规则：同一课堂内，相同文字的弹幕在短时间窗内被超过 10 名不同学生发送时，按首次发送时间取前 10 名各加 1 分；同一文字只结算一次。</p>
+                <div class="row-inline">
+                  <button id="btnBonusRefresh" class="btn btn-ghost btn-sm" type="button">刷新</button>
+                  <a id="bonusCsv" class="btn btn-ghost btn-sm" href="#" download>导出 CSV</a>
+                </div>
+                <div id="bonusList" class="bonus-list">
+                  <div class="empty-box">暂无加分记录</div>
+                </div>
               </div>
             </div>
           </div>

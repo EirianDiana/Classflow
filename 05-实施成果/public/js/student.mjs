@@ -16,6 +16,7 @@ let aiHistory = [];
 let aiEnabled = null;
 let aiAsking = false;
 let aiPending = null;
+let bonusTotalShown = null;
 
 function setSyncPill(state, text) {
   const pill = $("sSyncPill");
@@ -39,6 +40,7 @@ async function refreshState() {
     renderRollcall(state);
     renderAttend(state);
     renderAiMeta(state);
+    renderBonus(state.bonus);
   } catch (err) {
     if (err.status === 401) location.href = "/";
   }
@@ -129,6 +131,9 @@ $("sMsgForm").addEventListener("submit", async (e) => {
     if (added.length) renderMessages();
     cursor.msgId = Math.max(cursor.msgId, res.id);
     if (res.warned) toast(`已发送，但命中敏感词已被标记：${res.warnReason}`, "error");
+    if (res.bonus && res.bonus.triggered) {
+      toast(`同文弹幕已达 ${res.bonus.triggerCount} 人，前 ${res.bonus.awardedCount} 位发送的同学各 +${res.bonus.points} 分`, "ok");
+    }
     // 轮询尚未建立（首屏初始化慢或曾失败）时由 ensurePoller 补建，避免轮询对象为空时报错
     if (classroom) ensurePoller();
     if (poller) poller.wake();
@@ -138,6 +143,35 @@ $("sMsgForm").addEventListener("submit", async (e) => {
     btn.disabled = false;
   }
 });
+
+/* ───────────── 我的加分（同文弹幕加分） ───────────── */
+
+function renderBonus(bonus) {
+  const box = $("sBonusArea");
+  if (!box) return;
+  const total = Number(bonus?.total || 0);
+  const items = Array.isArray(bonus?.items) ? bonus.items : [];
+  if (bonusTotalShown !== null && total > bonusTotalShown) {
+    const latest = items[0];
+    if (latest) toast(`恭喜！同文弹幕「${latest.content}」前 10 位发送，获得 +${latest.points} 分`, "ok");
+  }
+  bonusTotalShown = total;
+  if (!items.length) {
+    box.innerHTML = `<p class="hint">同文弹幕超过 10 人时，前 10 位发送的同学会获得加分；我的加分：<b>0</b> 分</p>`;
+    return;
+  }
+  box.innerHTML = `<div class="bonus-me">
+      <div class="row-between"><b>我的加分</b><span class="badge badge-ok">+${total} 分</span></div>
+      <ul class="bonus-my-list">
+        ${items
+          .map(
+            (it) =>
+              `<li>「${esc(it.content)}」第 ${it.rank} 位 <span class="badge badge-ok">+${it.points} 分</span> <span class="muted">${clock(it.createdAt)}</span></li>`
+          )
+          .join("")}
+      </ul>
+    </div>`;
+}
 
 /* ───────────── 答题 ───────────── */
 

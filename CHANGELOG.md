@@ -161,3 +161,10 @@
 - **验证命令**：`grep -n "2026-12-25 18:48\|验收通过\|待本人填写" docs/07-部署交付.md README.md docs/06-测试报告.md`；`git diff --stat`。
 - **结果**：§1.5 记录表演示时间为 2026-12-25 18:48、演示功能清单为 §1.6 脚本 16 项、运行结果「自动化测试 43 项全部通过；各演示环节按预期完成，未出现阻断性问题」、验证结论「通过」；地点、验证人、提问与答复、签字与 §4 时间日志保持待本人如实补填；D6 未执行项说明与 D7 验收结论一致；业务代码、测试与教材资源未改动，43 项测试口径不变。
 
+
+## [feat(bonus)] 同文弹幕加分（副本新增）：超过 10 名不同学生发送相同文字弹幕时取前 10 名加分
+
+- **改动文件**：`05-实施成果/server/bonus.mjs`（新建：`bonusSettings` / `normalizeDanmakuText` / `settleDanmakuBonus` / `listBonusBatches` / `listStudentBonus` / `bonusToCsv`）、`05-实施成果/server/db.mjs`（新增表 `bonus_batches`、`bonus_awards`）、`05-实施成果/server/cloud-gateway.mjs`（`sendDanmaku` 落库后结算并返回 `bonus`；`getStudentState` 返回 `bonus:{total,items}`）、`05-实施成果/server/app.mjs`（新增 `GET /api/classrooms/:id/bonus`、`GET /api/classrooms/:id/bonus.csv`；教师同步事件加 `bonus_award`）、`05-实施成果/public/teacher.html`（「随堂互动」右侧新增「弹幕加分榜」卡片）、`05-实施成果/public/js/teacher.mjs`（`renderBonus` / `loadBonus` 与同步刷新）、`05-实施成果/public/student.html`、`05-实施成果/public/js/student.mjs`（「互动」标签「我的加分」与触发提示）、`05-实施成果/public/css/app.css`（加分榜样式）、`05-实施成果/classflow.config.example.json`（新增 `danmakuBonus` 默认配置）、`05-实施成果/tests/bonus.test.mjs`（新建 7 项）、`05-实施成果/evidence/test-output.txt`（50 项通过）、`05-实施成果/evidence/ui-bonus.png`、`ui-bonus-student.png`（界面冒烟截图）、`README.md`、`05-实施成果/README.md`、`docs/01-规划与可行性.md`、`docs/02-需求分析.md`（US-09、FR-20、NFR-12、追踪与评分表）、`docs/03-总体设计.md`（模块 M3F 与 §4.6）、`docs/04-详细设计.md`（§2.8 规则与 DDL、13 张表）、`docs/06-测试报告.md`（TC-39~TC-45、R-11、50 项）、`docs/07-部署交付.md`（演示脚本第 17 步）。
+- **改动原因**：课堂互动增强需求——当超过 10 名不同学生同时发送相同文字弹幕（如统一回复答案）时，自动按首次发送顺序统计前 10 名学生并各加 1 分，教师可查看加分榜与导出 CSV，学生可在「互动」中看到自己的加分；同一学生重复发送只计 1 人、时间窗外旧弹幕不计、同一文字只结算一次、空白差异归一化，规则可通过 `config.danmakuBonus` 调整。
+- **验证命令**：`cd 05-实施成果 && runtime/node.exe --test "tests/bonus.test.mjs"`；`runtime/node.exe --test "tests/*.test.mjs"`；无头 Chrome 冒烟（注入教师 / 学生 Cookie 打开真实页面，11 人同文弹幕触发后检查加分榜、学生「我的加分」与控制台错误）。
+- **结果**：`tests/bonus.test.mjs` 7 项全部通过（TC-39~TC-45），全量 50 项测试通过（`tests 50 / pass 50 / fail 0`，10 个测试文件）；界面冒烟教师端加分榜显示「已触发 1 组 · 10 人次 · 共 10 分」与第 1–10 位名单、学生端显示「我的加分 +1 分」「「答案选 B」第 1 位」，控制台无错误；未发现新缺陷（缺陷总数仍为 6）。

@@ -2,6 +2,7 @@ import { AppError, uid } from "./util.mjs";
 import { recordEvent } from "./audit.mjs";
 import { computeStats } from "./stats.mjs";
 import { aiSettings } from "./ai.mjs";
+import { settleDanmakuBonus, listStudentBonus } from "./bonus.mjs";
 
 /**
  * CloudGateway：保留 v1.0 的 8 个云端互动方法签名，默认由本地适配器落到 SQLite。
@@ -52,7 +53,26 @@ export function createGateway({ db, config = {}, now = () => Date.now() }) {
            VALUES (?, ?, ?, ?, ?, ?)`
         )
         .run(roomId, studentId, text, hit ? 1 : 0, hit ? `命中敏感词「${hit}」` : "", ts);
-      return { id: Number(info.lastInsertRowid), warned: !!hit, warnReason: hit ? `命中敏感词「${hit}」` : "", createdAt: ts };
+      const messageId = Number(info.lastInsertRowid);
+      // 同文弹幕加分：本次发言作为窗口终点结算，超过阈值时取前 N 名写入加分名单
+      const bonus = settleDanmakuBonus({
+        db,
+        roomId,
+        triggerStudentId: studentId,
+        triggerMessageId: messageId,
+        text,
+        ts,
+        config,
+      });
+      return {
+        id: messageId,
+        warned: !!hit,
+        warnReason: hit ? `命中敏感词「${hit}」` : "",
+        createdAt: ts,
+        bonus: bonus.triggered
+          ? { triggered: true, content: bonus.content, triggerCount: bonus.triggerCount, points: bonus.points, awardedCount: bonus.awards.length }
+          : { triggered: false },
+      };
     },
 
     /** 2. 拉取弹幕（游标 afterId 增量；学生视角过滤已隐藏弹幕，且不暴露其他同学的完整学号） */
@@ -267,6 +287,7 @@ export function createGateway({ db, config = {}, now = () => Date.now() }) {
         lastClosed,
         rollcall: call,
         ai: { enabled: aiSettings(config).enabled },
+        bonus: listStudentBonus(db, roomId, studentId),
         serverTime: now(),
       };
     },

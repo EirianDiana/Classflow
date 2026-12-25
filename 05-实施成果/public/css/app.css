@@ -296,3 +296,16 @@ p { margin: 0; }
   .brand-foot { margin-top: 10px; }
   .row-2 { grid-template-columns: 1fr; }
 }
+
+/* ───────────── 同文弹幕加分（副本新增） ───────────── */
+.bonus-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; max-height: 420px; overflow: auto; padding-right: 4px; }
+.bonus-batch { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); }
+.bonus-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.bonus-text { font-size: 15px; }
+.bonus-awards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.bonus-awards li { font-size: 13px; }
+.bonus-rank { color: var(--brand); font-weight: 600; }
+.bonus-me-wrap { margin-top: 10px; }
+.bonus-me { border: 1px dashed var(--line); border-radius: 12px; padding: 8px 10px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; }
+.bonus-my-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+@media (max-width: 640px) { .bonus-awards { grid-template-columns: 1fr; } }

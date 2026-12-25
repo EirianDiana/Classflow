@@ -28,6 +28,7 @@ import { confirmRollCall, createRollCall, getRound, verifyRollCall } from "./rol
 import { exportLocalSnapshot, pushArchiveToGithub } from "./archive.mjs";
 import { aiSettings, askAi, countRoomAi, listRoomAi, listStudentAi } from "./ai.mjs";
 import { createTextbook } from "./textbook.mjs";
+import { bonusSettings, bonusToCsv, listBonusBatches } from "./bonus.mjs";
 
 const TEACHER_COOKIE = "cf_teacher";
 const STUDENT_COOKIE = "cf_student";
@@ -372,6 +373,29 @@ export function createApp({
     sendJson(res, 200, result);
   });
 
+  /* ───────────── 弹幕加分（同文弹幕超过阈值取前 N 名加分） ───────────── */
+
+  router.get("/api/classrooms/:id/bonus", async ({ req, res, params }) => {
+    teacherSession(req);
+    getRoom(params.id);
+    const batches = listBonusBatches(db, params.id);
+    sendJson(res, 200, {
+      settings: bonusSettings(config),
+      batches,
+      totalAwards: batches.reduce((n, b) => n + b.awards.length, 0),
+      totalPoints: batches.reduce((n, b) => n + b.awards.reduce((m, a) => m + a.points, 0), 0),
+    });
+  });
+
+  router.get("/api/classrooms/:id/bonus.csv", async ({ req, res, params }) => {
+    teacherSession(req);
+    getRoom(params.id);
+    const csv = bonusToCsv(listBonusBatches(db, params.id));
+    sendText(res, 200, csv, "text/csv; charset=utf-8", {
+      "Content-Disposition": `attachment; filename="bonus-${params.id}.csv"`,
+    });
+  });
+
   /* ───────────── AI 答疑（教师查看） ───────────── */
 
   router.get("/api/classrooms/:id/ai", async ({ req, res, params }) => {
@@ -490,7 +514,7 @@ export function createApp({
     });
     const kinds = ["question_open", "question_close", "question_withdraw", "rollcall", "rollcall_confirm", "attendance_update"];
     // 教师端额外同步“学生提交答案 / AI 提问”事件，用于实时刷新统计与答疑记录；学生端不接收这些事件
-    if (viewer === "teacher") kinds.push("answer_submit", "ai_ask");
+    if (viewer === "teacher") kinds.push("answer_submit", "ai_ask", "bonus_award");
     const placeholders = kinds.map(() => "?").join(",");
     const eventRows = db
       .prepare(

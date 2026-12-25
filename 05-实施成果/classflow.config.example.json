@@ -22,12 +22,24 @@
     "provider": "local"
   },
   "moderation": {
-    "words": ["代考", "代写", "加微信", "刷单", "答案出售"],
+    "words": [
+      "代考",
+      "代写",
+      "加微信",
+      "刷单",
+      "答案出售"
+    ],
     "rateLimitMs": 1500,
     "quickAnswerMs": 1500
   },
   "sync": {
     "pollMs": 1500,
     "maxFailures": 3
+  },
+  "danmakuBonus": {
+    "enabled": true,
+    "threshold": 10,
+    "windowMs": 60000,
+    "points": 1
   }
 }

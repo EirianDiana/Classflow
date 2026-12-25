@@ -137,6 +137,36 @@ CREATE TABLE IF NOT EXISTS ai_qa (
 );
 CREATE INDEX IF NOT EXISTS idx_ai_qa_room ON ai_qa(classroom_id, id);
 CREATE INDEX IF NOT EXISTS idx_ai_qa_student ON ai_qa(student_id, created_at);
+
+CREATE TABLE IF NOT EXISTS bonus_batches (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  classroom_id   TEXT NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  content_key    TEXT NOT NULL,
+  content        TEXT NOT NULL,
+  trigger_count  INTEGER NOT NULL,
+  threshold      INTEGER NOT NULL,
+  window_ms      INTEGER NOT NULL,
+  triggered_by   TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  created_at     INTEGER NOT NULL,
+  UNIQUE (classroom_id, content_key)
+);
+CREATE INDEX IF NOT EXISTS idx_bonus_batches_room ON bonus_batches(classroom_id, id);
+
+CREATE TABLE IF NOT EXISTS bonus_awards (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_id     INTEGER NOT NULL REFERENCES bonus_batches(id) ON DELETE CASCADE,
+  classroom_id TEXT NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  student_id   TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  rank         INTEGER NOT NULL,
+  points       INTEGER NOT NULL,
+  message_id   INTEGER NOT NULL,
+  content      TEXT NOT NULL,
+  created_at   INTEGER NOT NULL,
+  UNIQUE (batch_id, student_id),
+  UNIQUE (batch_id, rank)
+);
+CREATE INDEX IF NOT EXISTS idx_bonus_awards_room ON bonus_awards(classroom_id, id);
+CREATE INDEX IF NOT EXISTS idx_bonus_awards_student ON bonus_awards(student_id, created_at);
 `;
 
 /** 打开数据库并确保表结构存在；file 可为路径或 ':memory:' */

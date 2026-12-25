@@ -16,6 +16,7 @@ let latestOverview = null;
 let textbookIndex = null;
 let slideDecks = [];
 let slideState = { title: "", list: [], index: 0, objectUrls: [] };
+let bonusData = null;
 
 /* ───────────── 同步状态 ───────────── */
 
@@ -54,6 +55,10 @@ async function onSyncData(data) {
     if (kinds.has("ai_ask")) {
       loadOverview().catch(() => {});
       if (!$("sec-ai").classList.contains("hidden")) loadAi().catch(() => {});
+    }
+    if (kinds.has("bonus_award")) {
+      loadOverview().catch(() => {});
+      loadBonus().catch(() => {});
     }
   }
 }
@@ -220,6 +225,56 @@ async function loadMessagesFull() {
   cursor.msgId = Math.max(cursor.msgId, msgState.lastId);
   renderMessages();
 }
+
+/* ───────────── 弹幕加分榜（同文弹幕超过阈值取前 N 名加分） ───────────── */
+
+function renderBonus(data) {
+  bonusData = data;
+  const s = data.settings || {};
+  const threshold = s.threshold ?? 10;
+  const points = s.points ?? 1;
+  const windowSec = Math.max(1, Math.round((s.windowMs ?? 60000) / 1000));
+  $("bonusRule").textContent = `规则：同一课堂内，相同文字的弹幕在 ${windowSec} 秒内被超过 ${threshold} 名不同学生发送时，按首次发送时间取前 ${threshold} 名各加 ${points} 分；同一文字只结算一次，同一学生重复发送只计 1 人。`;
+  $("bonusCsv").href = room ? `/api/classrooms/${room.id}/bonus.csv` : "#";
+  $("bonusSummary").textContent = data.batches.length
+    ? `已触发 ${data.batches.length} 组 · ${data.totalAwards} 人次 · 共 ${data.totalPoints} 分`
+    : "";
+  const list = $("bonusList");
+  if (!data.batches.length) {
+    list.innerHTML = `<div class="empty-box">暂无加分记录（同文弹幕需超过 ${threshold} 名不同学生才会结算）</div>`;
+    return;
+  }
+  list.innerHTML = data.batches
+    .map(
+      (b) => `<div class="bonus-batch">
+        <div class="bonus-head">
+          <b class="bonus-text">「${esc(b.content)}」</b>
+          <span class="badge badge-brand">${b.triggerCount} 人参与 · 前 ${b.threshold} 名 +${b.points} 分</span>
+          <span class="muted">${clock(b.createdAt)}</span>
+        </div>
+        <ol class="bonus-awards">
+          ${b.awards
+            .map(
+              (a) => `<li><span class="bonus-rank">第 ${a.rank} 位</span> <b>${esc(a.name)}</b> <span class="muted">${esc(a.studentNo)}</span> <span class="badge badge-ok">+${a.points} 分</span> <span class="muted">${clock(a.createdAt)}</span></li>`
+            )
+            .join("")}
+        </ol>
+      </div>`
+    )
+    .join("");
+}
+
+async function loadBonus() {
+  if (!room) return;
+  const data = await api(`/api/classrooms/${room.id}/bonus`);
+  renderBonus(data);
+}
+
+$("btnBonusRefresh").addEventListener("click", () => {
+  loadBonus()
+    .then(() => toast("加分榜已刷新", "info"))
+    .catch((err) => toast(err.message, "error"));
+});
 
 /* ───────────── 名单与出勤 ───────────── */
 
@@ -577,6 +632,7 @@ function setSection(sec) {
   if (sec === "interact") {
     loadOverview().catch(() => {});
     loadMessagesFull().catch(() => {});
+    loadBonus().catch(() => {});
   }
   if (sec === "slides") initSlidesSection().catch((e) => toast(e.message || "课件索引加载失败", "error"));
   if (sec === "book") initBookSection().catch((e) => toast(e.message || "教材目录加载失败", "error"));
