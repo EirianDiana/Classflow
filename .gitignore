@@ -1,0 +1,16 @@
+# 依赖与运行时
+node_modules/
+
+# 本机凭据配置（严禁提交）
+classflow.config.json
+05-实施成果/classflow.config.json
+
+# 本机运行数据（SQLite 与课堂快照）
+05-实施成果/data/*
+!05-实施成果/data/.gitkeep
+
+# 临时与备份
+*.bak
+*.log
+.DS_Store
+Thumbs.db
