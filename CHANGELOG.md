@@ -60,19 +60,19 @@
 - **验证命令**：`node --test "tests/api.test.mjs"`（点名与审计用例覆盖在集成测试文件中）
 - **结果**：通过。点名创建即 `verify.pass=true`；非被点学生确认 403、被点学生确认 200、重复确认 409；第二轮被点者与第一轮不同；审计四类线索均列出。
 
-## [feat(ui)] 全新页面布局（教师侧边栏 7 分区 + 学生底部 5 标签）
+## [feat(ui)] 全新页面布局（教师侧边栏 7 分区 + 学生底部 5 标签；后续扩展为 9 分区 / 6 标签）
 
 - **改动文件**：`05-实施成果/public/css/app.css`、`05-实施成果/public/index.html`、`05-实施成果/public/teacher.html`、`05-实施成果/public/student.html`、`05-实施成果/public/js/api.mjs`、`05-实施成果/public/js/ui-util.mjs`、`05-实施成果/public/js/index.mjs`、`05-实施成果/public/js/teacher.mjs`、`05-实施成果/public/js/student.mjs`
-- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；同时为避免与旧提交物雷同，页面结构与交互全部重新设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 7 个分区（其中「AI 答疑」为后续 `[feat(ai)]` 扩展）+ 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 5 标签（其中「AI答疑」为后续扩展），`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
+- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；同时为避免与旧提交物雷同，页面结构与交互全部重新设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 7 个分区（后续 `[feat(ai)]` 增加「AI 答疑」、`[feat(teaching)]` 增加「课件放映」「教材阅读」，现为 9 分区）+ 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 5 标签（后续 `[feat(ai)]` 增加「AI答疑」、`[feat(teaching)]` 增加「教材」，现为 6 标签），`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
 - **验证命令**：`node --check public/js/*.mjs`；冒烟脚本 `curl` 访问 `/`、`/teacher.html`、`/student.html`、`/css/app.css`、`/js/teacher.mjs`
 - **结果**：语法检查通过；冒烟输出 5 个资源全部 200，`/classflow-alive` 返回 204；`tests/api.test.mjs` 页面与路径穿越用例通过。
 
 ## [test] 自动化测试套件与缺陷修复
 
-- **改动文件**：`05-实施成果/tests/helpers.mjs`、`roster.test.mjs`、`sync.test.mjs`、`auth.test.mjs`、`stats.test.mjs`、`api.test.mjs`、`archive.test.mjs`、`security.test.mjs`、`ai.test.mjs`、`05-实施成果/package.json`（`test` 脚本改为 `node --test "tests/*.test.mjs"`）
+- **改动文件**：`05-实施成果/tests/helpers.mjs`、`roster.test.mjs`、`sync.test.mjs`、`auth.test.mjs`、`stats.test.mjs`、`api.test.mjs`、`archive.test.mjs`、`security.test.mjs`、`ai.test.mjs`、`textbook.test.mjs`、`05-实施成果/package.json`（`test` 脚本改为 `node --test "tests/*.test.mjs"`）
 - **改动原因**：为 D6 提供可重复运行的证据，并覆盖 A1–A5 的关键验收点与安全边界。
 - **验证命令**：`npm test`（等价于 `node --test "tests/*.test.mjs"`）
-- **结果**：38 项测试全部通过（`evidence/test-output.txt`；`ai.test.mjs` 的 7 项为后续 AI 答疑扩展）。测试期间发现并修复的真实缺陷见 `docs/06-测试报告.md` 第 3 节：
+- **结果**：43 项测试全部通过（`evidence/test-output.txt`，9 个测试文件；其中 `ai.test.mjs` 的 7 项与 `textbook.test.mjs` 的 5 项为后续 AI 答疑、课件放映与教材阅读扩展）。测试期间发现并修复的真实缺陷见 `docs/06-测试报告.md` 第 3 节：
   1. `server/roster.mjs` 误引用不存在的 `./util-shim.mjs` 导致模块加载失败 → 改为 `./util.mjs` 与 `./db.mjs`；
   2. `server/archive.mjs` 把导出时刻 `exported_at` 写进 `summary.csv`，导致同一份数据每次导出 `digest` 都变化、`unchanged` 幂等去重永远失效 → 移除 `summary.csv` 的 `exported_at`（导出时刻只保留在 `manifest.json.exportedAt`），修复后 TC-18 通过；
   3. `server/app.mjs` 的 `/sync` 未按角色过滤事件，学生视角可能收到教师专属的 `answer_submit` → 仅教师视角追加该事件；
@@ -105,7 +105,7 @@
 - **改动文件**：`05-实施成果/public/js/student.mjs`（`init()`、`ensurePoller()`、弹幕提交回调、`#sSyncPill` 点击与 `visibilitychange` / `pageshow` 处理）、`05-实施成果/tests/api.test.mjs`（弹幕发送接口返回 `id / createdAt / warnReason` 字段断言）、`docs/06-测试报告.md`（缺陷表新增 DEF-06）
 - **改动原因**：手机端（微信内置浏览器）打开学生端时，首屏 `GET /api/auth/me` 偶发失败会让 `init()` 中断且不再重试，`poller` 一直为 `null`、状态胶囊停在「连接中」；此时点发送弹幕会先 POST 成功再在 `poller.wake()` 抛 `Cannot read properties of null (reading 'wake')`，用户看到红色报错且看不到自己的弹幕。另外手机切后台再回来时原实现没有补拉机制。
 - **验证命令**：`node --check public/js/student.mjs`；`node --test "tests/*.test.mjs"`；无头 Chrome 对临时端口 3110 的复现脚本（先拦截 `*api/auth/me*` 模拟首屏失败 → 发送弹幕 → 解除拦截点击状态胶囊 → 再发一条）
-- **结果**：38 项测试全部通过；复现脚本输出：拦截期间「未连接 · 点此重试」，发送弹幕立即本地回显「我 · 弱网下发的弹幕」且无异常；解除拦截点击胶囊后恢复「已连接」，后续弹幕正常出现。正常路径复测「已连接」、发送后立刻显示弹幕、无控制台异常。
+- **结果**：43 项测试全部通过；复现脚本输出：拦截期间「未连接 · 点此重试」，发送弹幕立即本地回显「我 · 弱网下发的弹幕」且无异常；解除拦截点击胶囊后恢复「已连接」，后续弹幕正常出现。正常路径复测「已连接」、发送后立刻显示弹幕、无控制台异常。
 
 ## [docs(isad)] D8 原始附件归档（沿用本人上传的 32 张真实会话截图）
 
@@ -127,5 +127,24 @@
   3. **输入与频次边界**：问题须为字符串，替换控制字符后 2–300 字，否则 400；同一学生 `ai.rateLimitMs`（默认 3000ms）内重复提问返回 429「提问太快，请稍候几秒再试」；课堂不在 `open` 状态返回 403「课堂已结束，AI 提问已关闭」；未配置 `ai.apiKey` 返回 503「AI 提问尚未配置：请在 classflow.config.json 填写 ai.apiKey 后重启服务」，且不发起任何外部请求。
   4. **上游异常可读化**：401/403 → 502 鉴权失败、429 → 503 繁忙、其他非 2xx → 502 带状态码、非 JSON / 空回答 / 网络异常 → 502、超时 → 504；所有错误只返回固定中文提示，绝不回传上游响应体或密钥；失败不写库、不占限频。
   5. **留痕与公平**：成功回答写入 `ai_qa`（含问题、回答、模型、耗时）并写 `audit_events.kind='ai_ask'`；学生只能查到自己最近 20 条；教师可在「AI 答疑」分区回看本课堂记录（含姓名、学号，最多 50 条）；`ai_qa` 不进入公开快照（快照仍 7 文件）；前端用纯文本转义渲染回答，避免模型输出注入 HTML。
-- **验证命令**：`runtime/node.exe --check` 逐个检查全部 31 个 ESM；`runtime/node.exe --test "tests/*.test.mjs"`；教师/学生页面 DOM id 静态核对；用本机 `classflow.config.json` 的 DeepSeek 接口执行真实自检（临时端口与临时数据目录，完成后删除）。
-- **结果**：31 个 ESM 语法检查全部通过；**38 项自动化测试全部通过**（`evidence/test-output.txt`，其中 `tests/ai.test.mjs` 7 项覆盖未配置 503、成功落库与教师/学生可见性、提示词不含答案与解析、参数校验与限频 429、结束课堂 403、7 类上游异常映射且密钥不回显、接口鉴权 401）。真实接口自检输出见 `evidence/ai-smoke-output.txt`：`ai.enabled: true`，学生提问返回 200，模型 `deepseek-flash`、耗时 1676ms、回答 398 字（主键/外键区别，未直接给出选项字母），学生历史 1 条、教师列表可见该生，立即再问返回 429「提问太快，请稍候几秒再试」。AI 答疑一次通过，未产生新缺陷（缺陷总数仍为 6）。
+- **验证命令**：`runtime/node.exe --check` 逐个检查全部 34 个 ESM；`runtime/node.exe --test "tests/*.test.mjs"`；教师/学生页面 DOM id 静态核对；用本机 `classflow.config.json` 的 DeepSeek 接口执行真实自检（临时端口与临时数据目录，完成后删除）。
+- **结果**：34 个 ESM 语法检查全部通过；**43 项自动化测试全部通过**（`evidence/test-output.txt`，其中 `tests/ai.test.mjs` 7 项覆盖未配置 503、成功落库与教师/学生可见性、提示词不含答案与解析、参数校验与限频 429、结束课堂 403、7 类上游异常映射且密钥不回显、接口鉴权 401）。真实接口自检输出见 `evidence/ai-smoke-output.txt`：`ai.enabled: true`，学生提问返回 200，模型 `deepseek-flash`、耗时 1676ms、回答 398 字（主键/外键区别，未直接给出选项字母），学生历史 1 条、教师列表可见该生，立即再问返回 429「提问太快，请稍候几秒再试」。AI 答疑一次通过，未产生新缺陷（缺陷总数仍为 6）。
+
+## [feat(teaching)] 基础课件放映与在线数字教材阅读（`/textbook/*` 只读托管）
+
+- **改动文件**：
+  - 服务端：新增 `05-实施成果/server/textbook.mjs`（`createTextbook({rootDir})` → `exists()` / `index()` / `resolve(rel)`；`index()` 缓存 `textbook/index.json`，目录缺失返回空清单；`resolve()` 统一 `decodeURIComponent`、反斜杠归一、越界抛 `AppError(403,"禁止访问教材目录外的文件")`、不存在返回 `null`、解码失败抛 400）；修改 `server/app.mjs`（在 `public/` 静态托管之前新增 `/textbook`、`/textbook/index.json`、`/textbook/<相对路径>` 只读路由：空路径 302 到教材目录页，`index.json` 以 JSON 返回，目录缺失 404「教材资源未准备：请在 05-实施成果 目录运行 npm run prep-textbook」，其余经 `resolve()` 后 `sendFile(..., { cacheControl: "public, max-age=3600" })`，不做登录拦截但不暴露 `textbook/` 之外的文件）；修改 `server/http-util.mjs`（`MIME` 扩展 `md / txt / jpeg / webp / gif / mp4 / webm / mp3 / wav / pdf / docx / xlsx / woff / woff2 / ttf`；`sendFile()` 新增 `cacheControl` 参数，默认 `no-cache` 保持其余静态资源行为不变）；修改 `package.json`（新增 `prep-textbook` 脚本）。
+  - 资源生成：新增 `05-实施成果/tools/prep-textbook.mjs`（默认从同级 `isad-src/-ISAD-main` 读取，支持 `--src` / `--out` 与环境变量 `CLASSFLOW_TEXTBOOK_SRC` / `CLASSFLOW_TEXTBOOK_OUT`；复制 `html教材/` 14 个文件、`app.js`、`style.css`、`pages/appendix.html`，解析 HTML/CSS 引用的 `images/` 与 `media/` 共 850 个文件、`images/ppt/` 812 张图片，并写入 `index.json` 清单）；生成 `05-实施成果/textbook/`（约 104 MB，9 章教材 + 17 组 PPT 共 812 页，随仓库入库；运行只读）。
+  - 前端：`public/teacher.html`（侧栏在「随堂互动」与「AI 答疑」之间新增「课件放映」「教材阅读」，共 9 分区；`#sec-slides` 含 `slideDeckInfo / slideChapter / btnSlideLoad / slideFiles / slideStageCard / slidePageInfo / btnSlidePrev / btnSlideNext / btnSlideFull / slideStage`；`#sec-book` 含 `bookChapter / btnBookOpen / btnBookHome / bookNewTab / bookFrame`）；`public/js/teacher.mjs`（`ensureTextbookIndex / initSlidesSection / setSlides / renderSlide / goSlide / revokeLocalSlides / isSlideFullscreen / initBookSection`；键盘 `← → ↑ ↓ 空格 PageUp PageDown Home End` 仅在「课件放映」可见且课件非空时生效；`requestFullscreen()` / `exitFullscreen()` 与 `fullscreenchange` 同步按钮文字；本地图片按文件名数字顺序排序、`URL.createObjectURL()` 生成临时地址、切换或离开时 `revokeObjectURL()` 释放）；`public/student.html`（「答题」之后新增第 3 个底部标签「教材」`#tab-book` 与 `sBookChapter / sBookOpen / sBookHome / sBookFrame`）；`public/js/student.mjs`（`ensureBookIndex / openBookFrame`，标签数组 6 项、切到「教材」时懒加载 iframe，无资源时提示「未找到教材资源，请联系教师」）；`public/css/app.css`（`.student-tabs` 由 5 列改 6 列；新增 `.field-inline`、`.slide-stage`、`.slide-img`、`#slideStageCard:fullscreen` 系列、`.book-frame`、`.book-frame-mobile`）。
+  - 测试与证据：新增 `05-实施成果/tests/textbook.test.mjs`（5 项，TC-34–TC-38）；新增界面冒烟截图 `evidence/ui-slides.png`、`ui-book.png`、`ui-student-book.png`；刷新 `evidence/test-output.txt`（43 项）。
+  - 文档：`docs/01-规划与可行性.md`（P9、G5、MoSCoW、R7、M0–M6、计数）、`docs/02-需求分析.md`（UC24 / UC25、US-08、FR-18 / FR-19、NFR-11、追踪矩阵）、`docs/03-总体设计.md`（架构图、M5E、路由表、§4.5）、`docs/04-详细设计.md`（§2.7、分区 4–9、图 D4-4 / D4-5 / D4-7、T-13、残余风险）、`docs/06-测试报告.md`（TC-34–TC-38、执行记录、界面冒烟、R-10）、`docs/07-部署交付.md`（演示脚本 16 步、`/textbook` 说明、43 项、D8 归档说明）、`README.md`、`05-实施成果/README.md`、`05-实施成果/先读我-使用说明.txt`。
+- **改动原因**：教材自带 PPT 与数字教材原先只能靠系统外的文件/浏览器打开，课堂内无法直接取用（新增痛点 P9，对应目标 G5「课件可放映、教材可在线阅读（基础）」）。按旧版作业的做法补齐基础能力，范围为方向 4 的「基础覆盖」（MoSCoW Should）：① 教师端「课件放映」按章放映教材 PPT（9 章教材对应 17 组 p01–p17、共 812 张图片），按钮与键盘翻页、首尾禁用、全屏放映；另支持「导入本地图片…」临时课件（JPG/PNG/WebP，按文件名排序；`.pptx` 不直接解析，需先导出图片）；② 教师端「教材阅读」与学生端「教材」标签用同源 iframe 阅读 9 章数字教材（章节下拉、打开章节、教材目录，教师端另有新窗口打开）；③ 教材与 PPT 静态资源随仓库离线分发，经 `/textbook/*` 只读托管，`server/textbook.mjs` 把读取范围限制在 `textbook/` 内（路径穿越返回 403 / 404），防止借静态路由读取服务器源码或配置；④ 课件放映与教材阅读不读写课堂数据库，本地图片课件只在浏览器内以临时地址放映、不上传服务器、不写入 SQLite，与课堂数据隔离。
+- **验证命令**：`runtime/node.exe --check` 逐个检查全部 34 个 ESM；`runtime/node.exe tools/prep-textbook.mjs`；`runtime/node.exe --test "tests/*.test.mjs"`；`npm test`（等价 `node --test "tests/*.test.mjs"`）；无头 Chrome 界面冒烟（临时端口 + 临时数据目录，打开教师端与学生端并真实点选课件放映、教材阅读与学生端教材标签）。
+- **结果**：34 个 ESM 语法检查全部通过；**43 项自动化测试全部通过**（9 个测试文件、9 个套件 0 失败，`evidence/test-output.txt`）；新增 `tests/textbook.test.mjs` 5 项覆盖 `index.json` 结构（9 章、17 组、812 页、`key` 升序）、`/textbook` 302 与章节页 / 样式（`max-age=3600`）/ 脚本 / PPT 图片（`image/jpeg` 且 `FF D8` 开头）可离线访问、6 种路径穿越写法被拒且不泄露（`/textbook/..%5c..%5cpackage.json` 403「禁止访问教材目录外的文件」、`/textbook/../server/app.mjs` 404、目录与不存在图片 404、POST 405）、`createTextbook` 空目录不抛异常与越界解析 403、教师端 9 分区（`slides` 在 `book` 前）与学生端 6 标签的页面结构；界面冒烟结果：`chapters=9 / decks=17 / totalSlides=812`，侧栏 9 项，第 1 章 PPT 页信息「第 1 章 PPT · 第 1 / 22 页」→「下一页」第 2 页 → 键盘 `→` 第 3 页（`p01_007.jpg`），教材 iframe 载入 `ch03.html` / `ch01.html`，学生端 390×844 底部 6 标签且整页无横向滚动（教材页在 iframe 内横向滚动），控制台无错误；三张截图见 `evidence/ui-slides.png`、`ui-book.png`、`ui-student-book.png`。课件放映与教材阅读一次通过，未产生新缺陷（缺陷总数仍为 6）。
+
+## [docs(d8)] D8 采用本人指定版本，附件目录迁至 `docs/08-AI交互过程证明_图片/`
+
+- **改动文件**：`docs/08-AI交互过程证明.md`（按本人要求替换为指定版本的原文，内容未作改动）、`08-AI交互过程证明/` → `docs/08-AI交互过程证明_图片/`（`git mv`，32 张截图 `01.png`–`32.png` 随迁）、`docs/07-部署交付.md`（§1.4 Issue 模板、§1.6 演示脚本、§5 AI 交互归档的路径与版本说明）、`README.md`、`05-实施成果/README.md`（附件目录与说明）。
+- **改动原因**：本人明确要求 D8 直接采用另一份已完成版本的原文且不作修改；该版本正文中的图片引用为 `08-AI交互过程证明_图片/xx.png`，将附件目录放在 `docs/` 下可使相对引用直接可用，同时其余文档中的 D8 路径说明需与仓库实际位置一致。
+- **验证命令**：`cmp docs/08-AI交互过程证明.md <源文件>`（一致）；`ls docs/08-AI交互过程证明_图片 | wc -l`（32）；D8 内全部图片引用路径存在性检查；`git status --short`。
+- **结果**：`docs/08-AI交互过程证明.md` 与指定版本逐字节一致；附件 32 张与 D8「附件逐条索引（01–32）」一一对应，`23.png` 的 API Key 仍为已打码状态；该版本记录的核验对象为早期原型实现（`classroom.cjs`、`tests/*.cjs`、`05-实施成果.zip` 等），与本仓库 2.0 重构实现的差异已在 `docs/07-部署交付.md` §5「版本说明」中如实写明，D8 正文按要求未改。

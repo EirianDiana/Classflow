@@ -13,6 +13,9 @@ let msgState = createMessageState();
 let poller = null;
 let roster = [];
 let latestOverview = null;
+let textbookIndex = null;
+let slideDecks = [];
+let slideState = { title: "", list: [], index: 0, objectUrls: [] };
 
 /* ───────────── 同步状态 ───────────── */
 
@@ -403,11 +406,171 @@ async function loadAi() {
     .join("");
 }
 
+/* ───────────── 课件放映与教材阅读 ───────────── */
+
+async function ensureTextbookIndex() {
+  if (!textbookIndex) textbookIndex = await api("/textbook/index.json");
+  return textbookIndex;
+}
+
+async function initSlidesSection() {
+  if (slideDecks.length) return;
+  const idx = await ensureTextbookIndex();
+  slideDecks = idx.decks || [];
+  const sel = $("slideChapter");
+  if (!slideDecks.length) {
+    sel.innerHTML = `<option value="">未找到教材 PPT</option>`;
+    $("btnSlideLoad").disabled = true;
+    $("slideDeckInfo").textContent = "请先在 05-实施成果 目录运行 npm run prep-textbook";
+    return;
+  }
+  sel.innerHTML = slideDecks.map((d) => `<option value="${esc(d.key)}">${esc(d.title)}（${d.count} 页）</option>`).join("");
+  $("slideDeckInfo").textContent = `共 ${slideDecks.length} 个章节 · ${idx.totalSlides} 页`;
+  $("btnSlideLoad").disabled = false;
+}
+
+function revokeLocalSlides() {
+  for (const u of slideState.objectUrls) URL.revokeObjectURL(u);
+  slideState.objectUrls = [];
+}
+
+function renderSlide() {
+  const { list, index, title } = slideState;
+  if (!list.length) {
+    $("slideStage").innerHTML = `<div class="empty-box">请选择教材 PPT 章节，或导入本地图片</div>`;
+    $("slidePageInfo").textContent = "未载入课件";
+    $("btnSlidePrev").disabled = true;
+    $("btnSlideNext").disabled = true;
+    $("btnSlideFull").disabled = true;
+    return;
+  }
+  $("slideStage").innerHTML = `<img class="slide-img" alt="课件第 ${index + 1} 页" src="${esc(list[index])}" draggable="false">`;
+  $("slidePageInfo").textContent = `${title} · 第 ${index + 1} / ${list.length} 页`;
+  $("btnSlidePrev").disabled = index <= 0;
+  $("btnSlideNext").disabled = index >= list.length - 1;
+  $("btnSlideFull").disabled = false;
+}
+
+function setSlides({ title, list, objectUrls = [] }) {
+  revokeLocalSlides();
+  slideState = { title, list, index: 0, objectUrls };
+  renderSlide();
+}
+
+function goSlide(delta) {
+  if (!slideState.list.length || !delta) return;
+  const next = Math.min(slideState.list.length - 1, Math.max(0, slideState.index + delta));
+  if (next === slideState.index) return;
+  slideState.index = next;
+  renderSlide();
+}
+
+function isSlideFullscreen() {
+  return document.fullscreenElement === $("slideStageCard");
+}
+
+async function initBookSection() {
+  if (!$("bookFrame").dataset.loaded) {
+    const idx = await ensureTextbookIndex();
+    const chapters = idx.chapters || [];
+    $("bookChapter").innerHTML = chapters.length
+      ? chapters.map((c) => `<option value="${esc(c.url)}">${esc(c.title)}</option>`).join("")
+      : `<option value="">未找到教材</option>`;
+    $("bookNewTab").href = idx.home;
+    $("btnBookOpen").disabled = !chapters.length;
+    $("btnBookHome").disabled = !chapters.length;
+    if (!chapters.length) {
+      toast("未找到教材资源：请先在 05-实施成果 目录运行 npm run prep-textbook", "error");
+      return;
+    }
+    $("bookFrame").src = idx.home;
+    $("bookFrame").dataset.loaded = "1";
+  }
+}
+
+$("btnSlideLoad").addEventListener("click", async () => {
+  try {
+    await initSlidesSection();
+    const deck = slideDecks.find((d) => d.key === $("slideChapter").value);
+    if (!deck) {
+      toast("请选择要放映的教材 PPT 章节", "error");
+      return;
+    }
+    setSlides({ title: deck.title, list: deck.slides });
+    toast(`已载入《${deck.title}》共 ${deck.count} 页`, "ok");
+  } catch (err) {
+    toast(err.message || "课件载入失败", "error");
+  }
+});
+
+$("slideFiles").addEventListener("change", (e) => {
+  const files = [...(e.target.files || [])]
+    .filter((f) => /^image\/(jpeg|png|webp)$/i.test(f.type))
+    .sort((a, b) => a.name.localeCompare(b.name, "zh-Hans-CN", { numeric: true }));
+  e.target.value = "";
+  if (!files.length) {
+    toast("请选择 JPG / PNG / WebP 图片（PPTX 请先导出为图片）", "error");
+    return;
+  }
+  const urls = files.map((f) => URL.createObjectURL(f));
+  setSlides({ title: "本地图片课件", list: urls, objectUrls: urls });
+  toast(`已导入 ${files.length} 页本地课件`, "ok");
+});
+
+$("btnSlidePrev").addEventListener("click", () => goSlide(-1));
+$("btnSlideNext").addEventListener("click", () => goSlide(1));
+$("btnSlideFull").addEventListener("click", async () => {
+  const card = $("slideStageCard");
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await card.requestFullscreen();
+  } catch {
+    toast("当前浏览器无法进入全屏，可直接最大化浏览器窗口放映", "error");
+  }
+});
+
+document.addEventListener("fullscreenchange", () => {
+  $("btnSlideFull").textContent = isSlideFullscreen() ? "退出全屏" : "全屏放映";
+});
+
+document.addEventListener("keydown", (e) => {
+  if ($("sec-slides").classList.contains("hidden") || !slideState.list.length) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+    e.preventDefault();
+    goSlide(1);
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+    e.preventDefault();
+    goSlide(-1);
+  } else if (e.key === "Home") {
+    e.preventDefault();
+    goSlide(-slideState.index);
+  } else if (e.key === "End") {
+    e.preventDefault();
+    goSlide(slideState.list.length - 1 - slideState.index);
+  }
+});
+
+$("btnBookOpen").addEventListener("click", () => {
+  const url = $("bookChapter").value;
+  if (url) $("bookFrame").src = url;
+});
+
+$("btnBookHome").addEventListener("click", async () => {
+  try {
+    const idx = await ensureTextbookIndex();
+    if ((idx.chapters || []).length) $("bookFrame").src = idx.home;
+  } catch (err) {
+    toast(err.message || "教材目录加载失败", "error");
+  }
+});
+
 /* ───────────── 导航与房间选择 ───────────── */
 
 function setSection(sec) {
   document.querySelectorAll("#sideNav .nav-item").forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
-  ["overview", "roster", "interact", "ai", "rollcall", "archive", "audit"].forEach((s) => {
+  ["overview", "roster", "interact", "slides", "book", "ai", "rollcall", "archive", "audit"].forEach((s) => {
     $(`sec-${s}`).classList.toggle("hidden", s !== sec);
   });
   if (sec === "roster") loadRoster().catch(() => {});
@@ -415,6 +578,8 @@ function setSection(sec) {
     loadOverview().catch(() => {});
     loadMessagesFull().catch(() => {});
   }
+  if (sec === "slides") initSlidesSection().catch((e) => toast(e.message || "课件索引加载失败", "error"));
+  if (sec === "book") initBookSection().catch((e) => toast(e.message || "教材目录加载失败", "error"));
   if (sec === "ai") loadAi().catch((e) => toast(e.message, "error"));
   if (sec === "rollcall") {
     loadRollcalls().catch(() => {});

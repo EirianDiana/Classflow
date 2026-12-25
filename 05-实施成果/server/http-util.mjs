@@ -7,11 +7,26 @@ export const MIME = {
   ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
   ".ico": "image/x-icon",
   ".csv": "text/csv; charset=utf-8",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".pdf": "application/pdf",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
 };
 
 export const BASE_HEADERS = {
@@ -41,7 +56,7 @@ export function sendText(res, status, text, contentType = "text/plain; charset=u
   res.end(text);
 }
 
-export function sendFile(res, filePath) {
+export function sendFile(res, filePath, { cacheControl = "no-cache" } = {}) {
   let stat;
   try {
     stat = fs.statSync(filePath);
@@ -52,7 +67,7 @@ export function sendFile(res, filePath) {
   const ext = path.extname(filePath).toLowerCase();
   res.writeHead(200, {
     ...BASE_HEADERS,
-    "Cache-Control": "no-cache",
+    "Cache-Control": cacheControl,
     "Content-Type": MIME[ext] || "application/octet-stream",
     "Content-Length": stat.size,
   });

@@ -360,16 +360,59 @@ $("sAiForm").addEventListener("submit", async (e) => {
   }
 });
 
+/* ───────────── 数字教材 ───────────── */
+
+let bookIndex = null;
+
+async function ensureBookIndex() {
+  if (!bookIndex) bookIndex = await api("/textbook/index.json");
+  return bookIndex;
+}
+
+async function openBookFrame() {
+  const frame = $("sBookFrame");
+  if (frame.dataset.loaded) return;
+  const idx = await ensureBookIndex();
+  const chapters = idx.chapters || [];
+  $("sBookChapter").innerHTML = chapters.length
+    ? chapters.map((c) => `<option value="${esc(c.url)}">${esc(c.title)}</option>`).join("")
+    : `<option value="">未找到教材</option>`;
+  $("sBookOpen").disabled = !chapters.length;
+  $("sBookHome").disabled = !chapters.length;
+  if (!chapters.length) {
+    toast("未找到教材资源，请联系教师", "error");
+    return;
+  }
+  frame.src = idx.home;
+  frame.dataset.loaded = "1";
+}
+
+$("sBookOpen").addEventListener("click", () => {
+  const url = $("sBookChapter").value;
+  if (url) $("sBookFrame").src = url;
+});
+
+$("sBookHome").addEventListener("click", async () => {
+  try {
+    const idx = await ensureBookIndex();
+    if ((idx.chapters || []).length) $("sBookFrame").src = idx.home;
+  } catch (err) {
+    if (err.status === 401) location.href = "/";
+    else toast(err.message || "教材目录加载失败", "error");
+  }
+});
+
 /* ───────────── 标签切换 ───────────── */
 
 document.querySelectorAll(".stu-tab").forEach((tab) => {
   tab.addEventListener("click", () => {
     document.querySelectorAll(".stu-tab").forEach((t) => t.classList.toggle("active", t === tab));
     const name = tab.dataset.tab;
-    ["danmaku", "answer", "rollcall", "attend", "ai"].forEach((t) => {
+    ["danmaku", "answer", "book", "rollcall", "attend", "ai"].forEach((t) => {
       $(`tab-${t}`).classList.toggle("hidden", t !== name);
     });
     if (name === "ai") loadAiHistory();
+    if (name === "book") openBookFrame().catch((err) => toast(err.message || "教材加载失败", "error"));
   });
 });
 

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="kXsIVHyfyaot6u6OMvUBql">
+<head data-page-node-id="g65NJG1GLGIy1kB0gTRKr6">
+<meta charset="UTF-8" data-page-node-id="FsqEgTubOONjimxB2SakyH">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="ocaKDuttQlhWRmtP7VcCI5">
+<title>第6章 智能体记忆与多模态设计 · 数字教材</title>
+<link rel="stylesheet" href="../style.css" data-page-node-id="FIHcNAx1sMusfbztIvvMhc">
+</head>
+<body data-page-node-id="eSTFkSNLARUxsBaL2BeHOG">
+<header class="topbar" data-page-node-id="rkDwwxkh8KD8bU3FCftUGk">
+  <div class="wrap" data-page-node-id="7xSsrEB3E1vPEDZ7FkAVde">
+    <div class="brand" data-page-node-id="TR1EPvzQHvzCiNKcDsmhUs">《信息系统分析与设计》· 数字教材
+      <small data-page-node-id="y3U65WkQeRTjUOB7YCZm1B">智能体实战主线 · 信息资源管理专业</small></div>
+    <nav data-page-node-id="PKNZZjx6VzwDTmwZNfUHJn">
+      <a href="index.html" data-page-node-id="MWKiNZQPZobSzhGpg8fvpw">门户</a>
+      <a href="ch05.html" data-page-node-id="XqvT6SM5P2RpE8f8F2qBrR">← 上一章</a>
+      <a href="ch06.html" data-page-node-id="Ofrh1VgWOZxfb7DBsVEz2f">第6章</a>
+      <a href="ch07.html">下一章 →</a>
+      <a href="../pages/appendix.html" data-page-node-id="3NSnXCUEHJkEAaSFY3heqF">附录</a>
+    </nav>
+  </div>
+</header>
+
+<div class="doc" data-page-node-id="MDwESndDgiDkkJFPBfggbU">
+  <aside class="side" data-page-node-id="UDPY9ubZzG6aYNCnOEoNRp">
+
+    <a href="#lead" class="cur" data-page-node-id="l9gfJqFmBsJkfsp7guMnT2">导语与学习目标</a>
+    <span class="navpart p1">课程导学</span>
+    <a href="#casein">案例导入</a>
+    <a href="#ideo" data-page-node-id="sbtru5tMWBNRxhoAnGkATu">课程思政</a>
+    <a href="#theory" data-page-node-id="gSfjcs3PvSoOyLSJ3uUd5e">理论基石</a>
+    <span class="navpart p2">课程内容</span>
+    <a href="#s61" data-page-node-id="T6tDyNIKBFhxbDSMrbWz4u">6.1 记忆三大工具</a>
+    <a href="#s62" data-page-node-id="11GesYko5y8Ef6Mh5fQt6x">6.2 记忆 vs 知识</a>
+    <a href="#s63" data-page-node-id="5NDHEq3ZcZNEmO0LGDwwjs">6.3 多模态能力</a>
+    <a href="#s64" data-page-node-id="Yk3rYJHWa22290Cl8oJrIZ">6.4 KB 资源</a>
+    <a href="#s65" data-page-node-id="TwlfKLGm4n6vcDNWpW4tSu">6.5 选型判据</a>
+    <span class="navpart p3">练习思考</span>
+    <a href="#lit" data-page-node-id="klkHXIWs8Gj7FerYttEQ8v">前沿文献</a>
+    <a href="#exp" data-page-node-id="gH0ULoeHOEtw96KFFWfdVE">上机实验</a>
+    <a href="#caseext">案例分析</a>
+    <a href="#sum">本章小结</a>
+  </aside>
+
+  <main class="content" data-page-node-id="WZNwaxGPhCe4snl1vPywoW">
+    <h1 data-page-node-id="aAtWkLkNz1yVghbGbW3hJ5">第 6 章　智能体记忆与多模态设计</h1>
+    <p class="progress-txt" data-page-node-id="uT4x9A2HBKlG7FSJ4Q0GCn">让智能体记住用户、看懂世界——记忆与多模态能力。本章厘清变量/数据库/记忆库的区别，以及记忆与知识的边界，并认识多模态智能体。</p>
+
+
+
+    <h2 class="part p1" id="lead">课程导学</h2>
+
+<span class="mod mod-lead" data-page-node-id="UCW7b27HnDGeRtE73AtszI">导语 · 本章定位</span>
+    <p data-page-node-id="VIYhnX2nd87JIToDjK16sJ">一个不会"记住你"的智能体，每次都从零开始，体验割裂。本章讲清三种记忆工具（变量/数据库/记忆库）的分工，并用认知科学与知识组织理论（分类法、叙词表、本体、图谱）为"记忆 vs 知识"提供学理支撑——这正是信息资源管理专业的"老本行"。</p>
+
+    <span class="mod mod-lead" data-page-node-id="qJUZESq8a3CwRPnW8AizAH">三维学习目标</span>
+    <div class="goals" data-page-node-id="RCevZSVzQxxnvTClHHC3MY">
+      <div class="goal" data-page-node-id="XeSXFO4dDGjMW82LH9sQoZ"><b data-page-node-id="qqN4itWEqy5Kdp43bNNEuP">知识</b><br data-page-node-id="AhPOkJM02uM3GIhDfoNyb9">理解短期与长期记忆；区分变量/数据库/记忆库；了解多模态能力。</div>
+      <div class="goal" data-page-node-id="hQNtOPaee5M2c9oU5kF8aa"><b data-page-node-id="g1qn5XUXhhpnwsEXSza9GV">能力</b><br data-page-node-id="ZI6yzSjSNJ3eAM1oQYxcvk">能用变量/数据库实现个性化；能创建图片/音频类能力；理解记忆与知识的区别。</div>
+      <div class="goal" data-page-node-id="nspHOwiAvBiMTq54EXv4VB"><b data-page-node-id="Mh55cIpP2w4MnV1s2v0mbX">价值</b><br data-page-node-id="nn1KjHoEaeLQ2ODoIcP5os">强化数据生命周期管理思维；重视用户隐私与安全；培养媒体融合工程思维。</div>
+    </div>
+
+
+
+      <h3 class="sec-h" id="casein">案例导入 · 达医智影·平扫CT 一扫多筛</h3>
+      <div class="casebox">
+        <p><span class="tagx">案例 B4-06</span> <b>达医智影-基于平扫CT 的“一扫多筛”医疗AI 平台</b><br><span class="cunit">申报单位：阿里巴巴达摩院</span></p>
+        <p>本项目构建了基于平扫CT+AI 的多病种一站式智能筛查平台，针对胰腺癌、胃癌、结直肠癌等恶性肿瘤起病隐匿、早期发现难、传统血清学或内镜筛查因成本高、依从性差，难以大规模普及等核心痛点，我们提出"平扫CT，一扫多筛"技术范式。该系统以人工智能算法为核心，通过对海量多模态医学数据的训练，实现仅凭一次平扫CT，即同步完成多种高发癌症（胰腺、胃、肝、食管、结直肠）及急慢病（急性主动脉综合征、脂肪肝、骨质疏松等）的风险评估。相关成果发表于《Nature Medicine》等权威期刊，并获美国FDA"突破性医疗器械"认定及中国 NMPA 创新通道资格。</p>
+        <p><b>导学解读 · 与本章的对接</b>：请把“平扫 CT，一扫多筛”理解为一次典型的多模态信息处理：设备输出的是影像（视觉模态），医生需要的是文字结论（语言模态），连接二者的是在海量多模态医学数据上训练出的模型。本章讲多模态智能体，核心命题正是<b>模态之间的转换与对齐</b>。另一个容易被忽略的看点是部署策略：模型对不同品牌、不同年代的 CT 设备都具备泛化兼容性，基层与县级医院占比超过 40%，无需更换硬件即可部署。它提醒我们，多模态系统的成败往往不在模型精度，而在<b>输入侧的异构适配</b>。这与本章“记忆”主题也相通——只有当跨机构、跨时间的检查结果能被统一理解，个体的健康记忆才真正连续。</p>
+
+      </div>
+
+<h3 class="sec-h" id="ideo">课程思政 · 价值引领</h3>
+    <span class="mod mod-kb" data-page-node-id="rXvocf8k6r2u4ErUI2GE62">前沿动态 · 行业速递（2026-08）</span>
+<div class="callout frontier" data-page-node-id="8DiwrtzBQvujFhLZGfV3KU">
+  <span class="f-tag" data-page-node-id="IMJ8G8fVWwm9OTRvgLnyCn">动态更新 2026-08</span>
+  <p data-page-node-id="RGr5oSY0lrBioRgfWp9sxD"><b data-page-node-id="uLL2vAv6BvBpCwDHImF4Vt">1</b> 持久“记忆图”（memory graph，如 Neo4j）：多轮任务成功率由 65% 跃升至 92%，无需模型微调即可“学习”。</p>
+  <p data-page-node-id="ShQBpKeKHsDaC9iXmu1xyS"><b data-page-node-id="1mHx5Ig3voFh9DEmhwJlAn">2</b> 生产级记忆框架涌现：Mem0（多层记忆、p95 延迟 1.44s）、MemGPT / Letta（虚拟内存式自管理）、Cognee（知识图谱记忆）。</p>
+  <p data-page-node-id="GdlAjvnu72PeoxNCehsTOi"><b data-page-node-id="TntdKqLOFRRyo7DKxp1Q9g">3</b> 多模态联合嵌入检索（文本 / 图像 / 视频）：跨模态故障诊断准确率提升 42%。</p>
+  <p class="src" data-page-node-id="UYT5LiG43Ppgi9xrtOM63x">来源：CSDN Agent 记忆系统专栏、kwkr 四层架构、yonbaos 记忆图 2026</p>
+</div>
+
+<span class="mod mod-ideo" data-page-node-id="wWBD5KfAq9anG8RM2CYTS8">精神坐标 · 人民日报金句</span>
+    <div class="callout quote" data-page-node-id="sGgpnFoKzvtTtdXEblyao0">"伟大出自平凡，平凡造就伟大。"——人民日报金句库</div>
+    <p data-page-node-id="56RTuFuOjImKsMWqvMFIUH"><b data-page-node-id="iX3HxiEY0U2FiwEGeBcDmN">本章映射：</b>记忆与知识组织（分类法、本体、图谱、元数据）是慢功夫、真功夫。今天沉淀的每一条规范元数据，都会成为智能体未来"滔滔不绝"的源头；把平凡事做扎实，系统才有不平凡的底气。</p>
+    <span class="mod mod-ideo" data-page-node-id="YFNELFvRdoPkNU3wtTmxme">名校范式 · 清华课程思政案例</span>
+    <div class="callout warn" data-page-node-id="vmY0y1a8RzjOhZv1ngUMBf">🎓 清华《计算机程序设计基础》"严谨性/基础性"引申：基础性须慢下来夯实；严谨性反对粗枝大叶；在反复细致训练中培养认真踏实的科学素养。</div>
+
+
+<span class="mod mod-ideo" data-page-node-id="iYKbJXDyNZQwyrHA4LqpT0">课程思政案例 · IMA 知识库</span>
+<div class="kbcase" data-page-node-id="iGrZXC6ViEDeDlyKdjbvlF">
+  <h4 data-page-node-id="kmXCqdkiH0B03Dxe2Um7YV">记忆与多模态里的偏见：透明度、公平性、隐私保护</h4>
+  <ul data-page-node-id="5eXHyjh8LRqleuU68t36QT">
+    <li data-page-node-id="vnWC4brBVkEbTgnSrjlXJu">韩燕霞《高职教师人工智能伦理的时代逻辑》基于联合国教科文组织、欧盟等 5 个国际文件比较，指出<b data-page-node-id="XYSYtn0A0j4H2pLJPRjMOh">透明度、公平性、隐私保护</b>是 AI 伦理素养的基本维度。</li>
+    <li data-page-node-id="waYNN9PnaBZQxNVDnE78SJ">智能体的"记忆"若只记住部分群体、"多模态"若带刻板印象，就会放大偏见。</li>
+  </ul>
+  <span class="src" data-page-node-id="1ZBvxPL5bFonYVVY1R0ptW">来源：IMA 知识库《AI思政课》· 韩燕霞《高职教师人工智能伦理的时代逻辑、要素框架与培育路径》</span>
+  <span class="think" data-page-node-id="WTNsXf5W3hvLqo4TxMkquS"><b data-page-node-id="wfQ9hAI19istBgfZ9obv2F">本章映射：</b>给智能体加记忆/多模态能力时，要审计训练与记忆数据的代表性；多模态输出要避免歧视性表达——能力越强，越要设边界。</span>
+</div>
+
+<h3 class="sec-h" id="theory">理论基石 · 信息系统分析与设计</h3>
+    <span class="mod mod-theory" data-page-node-id="efZX4GXpA6STROTCK21uCA">理论 · 记忆 vs 知识（认知视角）</span>
+    <p data-page-node-id="JWAjKdfE8KXRlxwayh4Uhz">人类：感官记忆（瞬时）→ 短时记忆（工作记忆、容量有限）→ 长时记忆（语义/情节/程序）；智能体：上下文窗口（瞬时）→ 短期记忆（会话内历史）→ 长期记忆（跨会话，借向量库持久化）。</p>
+    <span class="mod mod-theory" data-page-node-id="xDpzjvOUq5HDSqKma8k5gb">理论 · 知识组织与分类理论</span>
+    <p data-page-node-id="W8vBE5GNyTRRKY3OOMlmAr">分类法 Taxonomy（等级体系）、叙词表 Thesaurus（规范词、用/代/属/分/参关系）、本体 Ontology（概念/关系/公理形式化，OWL）、知识图谱（实体—关系网络，支持推理）。</p>
+    <span class="mod mod-theory" data-page-node-id="Xt1E4uJGoGE7RuueQkQuzm">理论 · 多模态信息组织</span>
+    <p data-page-node-id="m2drgSJsrbRKPlgROnqCPc">多媒体特征（文本/图像/音频/视频及其元数据）；跨模态表示学习（映射到统一语义空间）；元数据与标注标准（Dublin Core、Schema.org）；信息资源管理视角下的采集、描述、组织与保存。</p>
+    <span class="mod mod-theory" data-page-node-id="YWRbikry3lgs2NApiYEXcn">理论 ↔ 智能体能力 映射</span>
+    <div class="two" data-page-node-id="CT2HZXUqAqnoUDDzYCYBhz">
+      <div class="card" data-page-node-id="FEtJMagAd3Caw3iSfXGkmP"><b data-page-node-id="r0qljrBFJw2AVLgDuO5cOj">记忆 vs 知识（认知）</b> ↔ 智能体短期/长期记忆对应感官/长时记忆</div>
+      <div class="card" data-page-node-id="P8AfwXJQKgfVOf2js03dIn"><b data-page-node-id="HJocRH871B5vJeHl7Tvqiw">分类法/叙词表/本体</b> ↔ 知识组织方法支撑语义检索与消歧</div>
+      <div class="card" data-page-node-id="rcdo31FdZputKFNCkukfEa"><b data-page-node-id="hYxlAUbSJ6WPHmkfcCCFfi">知识图谱</b> ↔ 实体—关系网络支撑推理与多跳链接</div>
+      <div class="card" data-page-node-id="PxQOWLoQH18tjkTWhdaRAD"><b data-page-node-id="yG9avIWZ4kkUGPtXmEOAsC">多模态信息组织</b> ↔ 多模态智能体统一表征文本/图像/音视频</div>
+      <div class="card" data-page-node-id="mKCE7EoDb7wQ8yBTD6RndP"><b data-page-node-id="ImkF62dWuEjCwwsji6PLEj">元数据标准</b> ↔ 资源的描述、标注与可发现性治理</div>
+    </div>
+    <p><b>映射解读：</b>为什么信息资源管理专业学“叙词表、元数据、知识组织”在智能体时代反而更吃香？因为<b>没有分类与元数据标引的多模态图片/音频就是一团黑盒</b>，而记忆分层（临时变量 vs 长期记忆库）本质上就是认知心理学和知识管理在工程上的落地。</p>
+    <div class="callout tip">
+      💡 <b>场景案例 · “考研备考伴学智能体”的记忆与多模态映射：</b><br>
+      • <b>短期 vs 长期记忆</b>：当前正在讨论的一道错题留在“上下文窗口/临时变量”（做完即清）；而“该生数学薄弱、偏好每天 21:00 复习”则写入“长期记忆库”，下周打开对话依然记得；<br>
+      • <b>叙词表消歧 + 多模态元数据</b>：学生拍一张手写笔记照片上传，系统先通过视觉识别提取文字，再依据预设元数据标签（<code>学科:高数 / 章节:微分中值定理 / 错因:条件遗漏</code>）归档，把“图片”变成了可按知识点检索的个人错题图谱。
+    </div>
+    <span class="mod mod-theory" data-page-node-id="vQAZy1bOG6KUqOlYkjprxu">理论可视化 · 信息系统相关图形（4 幅）</span>
+
+    <figure class="figure" data-page-node-id="8XhaHHhJCrplGcTkXSeYgE">
+      <svg viewBox="0 0 680 250" role="img" aria-label="记忆层级人类与智能体" data-page-node-id="Pf7uVafmgJ6HmhpKtsDVn3">
+        <defs data-page-node-id="UtqSKHiiJ2zY6FtkEoJ0a8"><marker id="m6a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" data-page-node-id="cbrBHs8cejZm8OiG8mo2CD"><path d="M0,0 L7,3 L0,6 Z" fill="#0F6E8C" data-page-node-id="mhYJ0lp9v7zBRUaxIEXDkA"/></marker></defs>
+        <g font-size="12" fill="#0E2F3A" data-page-node-id="WqPA3oKe7BqKH1G7FBMG9y">
+          <text x="150" y="28" text-anchor="middle" font-weight="bold" fill="#0F6E8C" data-page-node-id="WwxcohsHJ2nbCNVvVTmr0u">人类记忆</text>
+          <rect x="40" y="40" width="220" height="40" rx="8" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="2qcYnLpvFHby32YYxW4iig"/><text x="150" y="65" data-page-node-id="xi0ImJFg986dV3pKI5gfRm">感官记忆（瞬时登记）</text>
+          <rect x="40" y="95" width="220" height="40" rx="8" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="qHCDrjHXo7lIKdHy5PUxAf"/><text x="150" y="120" data-page-node-id="fGJ0DvJ8PqrRlpXAH28hiF">短时记忆（工作记忆）</text>
+          <rect x="40" y="150" width="220" height="40" rx="8" fill="#FDF3E3" stroke="#E0A82E" data-page-node-id="FqqlZPOzRaknpaGSbe6L8Z"/><text x="150" y="175" data-page-node-id="S8MBBFmgXFVgZSogwgfBLT">长时记忆（语义/情节/程序）</text>
+          <text x="530" y="28" text-anchor="middle" font-weight="bold" fill="#0F6E8C" data-page-node-id="tcadPk0nZlEEj3YcovZB17">智能体记忆</text>
+          <rect x="420" y="40" width="220" height="40" rx="8" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="YB2wdUAYhdoZXaTqGkJOmL"/><text x="530" y="65" data-page-node-id="vshkUHSw9fBHPftDGYcTUL">上下文窗口（瞬时）</text>
+          <rect x="420" y="95" width="220" height="40" rx="8" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="EkCJiXumSueGin2Cpsf6vR"/><text x="530" y="120" data-page-node-id="DXyQDBUbg5rpmUVNSxMG8f">短期记忆（会话内历史）</text>
+          <rect x="420" y="150" width="220" height="40" rx="8" fill="#FDF3E3" stroke="#E0A82E" data-page-node-id="Z9WwqefEpZmnkUmAZwZEZb"/><text x="530" y="175" data-page-node-id="UEdcHFSDdbtHEKWQcajVOz">长期记忆（向量库持久化）</text>
+        </g>
+        <g stroke="#0F6E8C" stroke-width="2" fill="none" marker-end="url(#m6a)" data-page-node-id="xLOemnJXtjdWrjkpWW6995">
+          <line x1="150" y1="80" x2="150" y2="93" data-page-node-id="cttObauX1ou0gDBEfVIVNI"/>
+          <line x1="150" y1="135" x2="150" y2="148" data-page-node-id="l2u5fDldtHlpbiACBh567m"/>
+          <line x1="530" y1="80" x2="530" y2="93" data-page-node-id="g5dDEDC5z4Z9cz8YB6RNAd"/>
+          <line x1="530" y1="135" x2="530" y2="148" data-page-node-id="Ejd70oaHy7Xtnx6nccY7o1"/>
+        </g>
+      </svg>
+      <span class="cap" data-page-node-id="BWZghO27I0qenpPoXotNRE"><b data-page-node-id="SeRXSqKLMykFEqse22oJeB">图1</b>　人类记忆层级 ↔ 智能体记忆层级</span>
+    </figure>
+
+    <figure class="figure" data-page-node-id="uGQypysbUvYJ4YRWq8bCcZ">
+      <svg viewBox="0 0 680 200" role="img" aria-label="记忆vs知识" data-page-node-id="cri8e2jSR75plZQowtwy5U">
+        <g font-size="13" fill="#0E2F3A" text-anchor="middle" data-page-node-id="pxDcWw2mL90JXAVI6MzZx5">
+          <rect x="40" y="40" width="290" height="120" rx="9" fill="#eaf7ef" stroke="#2E8B57" data-page-node-id="W3D6RIPxclyw13q84asBkD"/>
+          <text x="185" y="68" font-weight="bold" fill="#2E8B57" data-page-node-id="ESN89mPEt04HtF1luCeUCv">记忆 Memory</text>
+          <text x="185" y="92" data-page-node-id="JzQFEXf8QnH3paxP2vCCDt">数据：用户使用中产生（动态）</text>
+          <text x="185" y="114" data-page-node-id="9F3WFZFXKLpeQiVGuVkibN">每个用户不同，个性化强</text>
+          <text x="185" y="136" data-page-node-id="nbtOMJhjLEuKIw87kxHhzt">作用：连贯、个性化体验</text>
+          <rect x="350" y="40" width="290" height="120" rx="9" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="MachZGkLktDBhBS86k2OV8"/>
+          <text x="495" y="68" font-weight="bold" fill="#0F6E8C" data-page-node-id="LQvCqO55FIC90HXDBCiDUu">知识 Knowledge</text>
+          <text x="495" y="92" data-page-node-id="vs8x6GwMb3lS9o7OyGRHIs">数据：开发者预先提供（静态）</text>
+          <text x="495" y="114" data-page-node-id="aERhTRrdR3gkipF0yvL3wh">所有用户共享</text>
+          <text x="495" y="136" data-page-node-id="WJe8mnMSGrGilltSrLO7Mo">作用：专业、准确领域知识</text>
+        </g>
+        <text x="340" y="190" text-anchor="middle" font-size="12" fill="#5A6B73" data-page-node-id="QBw27Q5FqKG7PTDmSmgADy">二者互补而非替代：记忆管"动态个性化"，知识管"静态专业"</text>
+      </svg>
+      <span class="cap" data-page-node-id="LExkrsZOJApZwWZ0IyUIhD"><b data-page-node-id="k3lmac4d0TSgbU88ilkP0X">图2</b>　记忆能力 vs 知识能力（数据性质对比）</span>
+    </figure>
+
+    <figure class="figure" data-page-node-id="jdoun7SRlsB9kNFBYEkHpj">
+      <svg viewBox="0 0 680 220" role="img" aria-label="知识组织方法" data-page-node-id="qUgGym47lxva5iEK3fAtgV">
+        <defs data-page-node-id="ef3Ra6pWDD0Yrx9YCGPTgl"><marker id="m6c" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" data-page-node-id="2g5hfVbwMXlDsD9dKelV4e"><path d="M0,0 L7,3 L0,6 Z" fill="#1497A8" data-page-node-id="u5A7wfPu3TBn5rN0iigQc5"/></marker></defs>
+        <g font-size="13" fill="#0E2F3A" text-anchor="middle" data-page-node-id="uBfHnNjJfhF6zEmRYu6JPu">
+          <rect x="40" y="40" width="145" height="54" rx="9" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="0OTlOPSEsbCnyW6RE5V60Q"/><text x="112" y="62" data-page-node-id="BtGTUKlkLF0CcYs3roBBPc">分类法</text><text x="112" y="82" font-size="10" fill="#5A6B73" data-page-node-id="Q010Rjxfpk0g50Z990X8YE">等级体系</text>
+          <rect x="200" y="40" width="145" height="54" rx="9" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="YQ9wezScEcKrCxj9yrNLaH"/><text x="272" y="62" data-page-node-id="QURzTz3aIRwK2zI462Syas">叙词表</text><text x="272" y="82" font-size="10" fill="#5A6B73" data-page-node-id="xfgMKPGFhHEyKUEoxVezAu">用/代/属/分</text>
+          <rect x="360" y="40" width="145" height="54" rx="9" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="FnAaGZrIL44SZVey1g5EuI"/><text x="432" y="62" data-page-node-id="hHxPgc6e1NSWS7hxmkS7wd">本体</text><text x="432" y="82" font-size="10" fill="#5A6B73" data-page-node-id="ZpqzQmOVRbXgV8POi13gxL">OWL 形式化</text>
+          <rect x="520" y="40" width="120" height="54" rx="9" fill="#FDF3E3" stroke="#E0A82E" data-page-node-id="mAdRF38j7VlXoGEEZU0nNJ"/><text x="580" y="62" data-page-node-id="s9WQN7JjAkCrXhRR7BcDPD">知识图谱</text><text x="580" y="82" font-size="10" fill="#5A6B73" data-page-node-id="Lxh0sb7BFsXG6HbganjF5M">实体—关系</text>
+        </g>
+        <text x="340" y="140" text-anchor="middle" font-size="12" fill="#5A6B73" data-page-node-id="5tVAlePne2mKGGgVdSWiq9">由"浅"规范到"深"语义：支撑语义检索、消歧与推理</text>
+        <g stroke="#1497A8" stroke-width="2" fill="none" marker-end="url(#m6c)" data-page-node-id="dxrpBmufR67PyETn837fj2">
+          <line x1="187" y1="94" x2="268" y2="40" data-page-node-id="MB8y5bf1d4Ai1C1maYw7C8"/>
+          <line x1="347" y1="94" x2="428" y2="40" data-page-node-id="Eo6aOajy9BS7oGN3guWLZW"/>
+          <line x1="505" y1="94" x2="520" y2="40" data-page-node-id="lgA32hMRFM81AUucoA1LNj"/>
+        </g>
+      </svg>
+      <span class="cap" data-page-node-id="NVEcJ6ojMqX8HTHT0DUohj"><b data-page-node-id="7Y6AGa3VV3XJH6NFkOAzGf">图3</b>　知识组织方法谱系（分类法→叙词表→本体→知识图谱）</span>
+    </figure>
+
+    <figure class="figure" data-page-node-id="y8tvzamgtzPGRfSYAd2UCb">
+      <svg viewBox="0 0 680 260" role="img" aria-label="UML部署图多模态" data-page-node-id="Iv0GYOGw3Y1GNxjVvZ7wr9">
+        <defs data-page-node-id="5FW47qyzETfXmxIfhPMxdw"><marker id="m6d" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" data-page-node-id="AVhWpoJ6AWBhCwz4NqnJQu"><path d="M0,0 L7,3 L0,6 Z" fill="#0F6E8C" data-page-node-id="f0UqRt4pblV3wemaoeUPck"/></marker></defs>
+        <g font-size="12" fill="#0E2F3A" text-anchor="middle" data-page-node-id="HqdttWwZgClmuMsWVjtq2Y">
+          <rect x="40" y="40" width="180" height="60" rx="9" fill="#EAF4F6" stroke="#0F6E8C" data-page-node-id="0Q7qOX7aRPDDmjSZ0ZJeVE"/><text x="130" y="62" data-page-node-id="ev9PGdYDcBG9DIfpUVx8If">«device» 用户终端</text><text x="130" y="82" font-size="11" fill="#5A6B73" data-page-node-id="V1ITFc8RZJOdJ7c0gDAilL">浏览器/App/微信</text>
+          <rect x="250" y="40" width="180" height="60" rx="9" fill="#FDF3E3" stroke="#E0A82E" data-page-node-id="bpR44zW3AQySCddgBRH1RV"/><text x="340" y="62" data-page-node-id="00TTQwGVfmEJk3iLcqCwXW">«cloud» 云端</text><text x="340" y="82" font-size="11" fill="#5A6B73" data-page-node-id="F0DKEgcKMwi8c4rxznT5hI">LLM推理+编排</text>
+          <rect x="460" y="40" width="180" height="60" rx="9" fill="#eaf7ef" stroke="#2E8B57" data-page-node-id="zWEDEeNf9E0vU0cCj6CFBO"/><text x="550" y="62" data-page-node-id="3s92elKwgFZNos8baLD9MR">«server» 本地/私有</text><text x="550" y2="82" y="82" font-size="11" fill="#5A6B73" data-page-node-id="BQzvYtYyRKaBOotbv13kcG">知识库+向量+记忆</text>
+          <text x="130" y="160" font-size="11" fill="#5A6B73" data-page-node-id="ApuPPqzCaONf94sZFpmT1T">调用/响应</text>
+          <text x="550" y="160" font-size="11" fill="#5A6B73" data-page-node-id="KW9RoYfQEVveUKq3Q0rHNj">检索/存取</text>
+          <rect x="230" y="190" width="220" height="40" rx="8" fill="#fff" stroke="#0F6E8C" data-page-node-id="Pot20SNw1NGtWpUH4izr5P"/><text x="340" y="215" data-page-node-id="5TVYBUNsDNeHlZeIncdOYG">多模态：文本/图像/音视频</text>
+        </g>
+        <g stroke="#0F6E8C" stroke-width="2" fill="none" marker-end="url(#m6d)" data-page-node-id="wYzOXrR45gOqRWz0U151hj">
+          <line x1="130" y1="100" x2="330" y2="100" data-page-node-id="RcTtf2kfaRjrke1z38FZaT"/>
+          <line x1="550" y1="100" x2="370" y2="100" data-page-node-id="zJ3XjEa4w619iexlenXz84"/>
+          <line x1="340" y1="100" x2="340" y2="188" data-page-node-id="iYjQ4uVQlKkJtKjYBszONP"/>
+        </g>
+      </svg>
+      <span class="cap" data-page-node-id="UpsgowlDIO4idgaRzcNJ6C"><b data-page-node-id="MrXk0zvQeAMf2HBZYfree9">图4</b>　UML 部署图：多模态智能体系统的分布与边界</span>
+    </figure>
+
+          <div class="callout method" id="classicmap"><span class="m-tag">经典方法论对照 · 数据驱动</span><p>原版 ch17 的<b>大数据 4V、HDFS/MapReduce、Lambda/Kappa 架构、CRISP-DM 数据挖掘标准流程</b>，为智能体的多模态数据底座与评测提供方法论。把"业务问题到 ML 问题到特征到评测"的 CRISP-DM 范式直接套用到 Agent 优化。详见 <a href="../pages/appendix.html#modeling">附录 H.9</a>。</p></div>
+
+<span class="mod mod-theory">章际映射 · 理论衔接与知识网络</span>
+<h4>上游承接：知识库只是记忆的"公家部分"</h4>
+<p>本章与第 5 章的分工要用一句话讲清：<b>第 5 章的知识库是"公家记忆"——组织所有人都该知道的知识；本章的记忆是"私人账本"——这个用户、这次会话中产生的个性化信息。</b>两者混用是最常见的设计事故：把"用户张三在查 2021 年热词"写进知识库，污染了所有用户的回答。用第 5 章的 DIKW 语言说：知识库沉淀的是"知识"层，情景记忆记录的是"数据"与"信息"层——后者经过提炼才能晋升前者，这个晋升动作就是本章"记忆 vs 知识（认知视角）"一节的核心。另外，第 4 章组件图中的"记忆/存储"组件，在本章被拆解为三个职责不同的子组件（情景、语义、程序性记忆），这是"高内聚"原则在数据层的又一次应用：三种记忆的写入、检索、清除策略完全不同，塞在一个组件里就是时间内聚的反面教材。</p>
+<h4>本章定位：信息序化理论的纵深</h4>
+<p>本章"知识组织与分类理论"一节对接的是信息资源管理专业的看家本领：<b>知识组织系统（KOS）的谱系</b>——从分类法（等级体系，如中图法）、主题词表（叙词控制，如汉语主题词表）到本体（关系网络）再到 Folksonomy（大众标引）。这个谱系在智能体工程里有直接对应物：分类法对应知识库的目录结构与检索过滤条件，主题词表对应同义词与别名扩展（检索时把"AI"扩展为"人工智能/ Artificial Intelligence"），本体对应实体关系抽取与知识图谱。补一个检索理论要点——<b>相关性的两层含义</b>：主题相关（内容上谈的是这件事）与用户相关（对提问者当前任务有用）并不等价；召回率、精确率衡量前者，第 9 章 L4 验收测试中的用户满意度衡量后者。设计系统时两层都要有度量，否则会出现"检索都对、用户仍不满意"的怪象。</p>
+<div class="table-scroll">
+  <table>
+    <thead><tr><th>KOS 层级</th><th>传统形态</th><th>智能体工程对应物</th><th>项目包落点</th></tr></thead>
+    <tbody>
+      <tr><td>分类法</td><td>中图法、档案分类方案</td><td>知识库目录树 + 结构化过滤字段</td><td>A 包按门类/密级过滤</td></tr>
+      <tr><td>主题词表</td><td>汉语主题词表、档案主题词表</td><td>同义词表、别名扩展配置</td><td>B 包"计算机"↔"电脑"检索扩展</td></tr>
+      <tr><td>本体</td><td>领域概念与关系定义</td><td>知识图谱、实体关系抽取</td><td>C 包公司—行业—事件关联</td></tr>
+      <tr><td>标引规则</td><td>著录规则、元数据方案</td><td>chunk 元数据字段设计</td><td>三包共用的出处与权限字段</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><b>案例论述：</b>记忆在全书中的"旅行路线"值得专门画一次。会话中产生的记忆（第 6 章）先以共享状态对象 <code>session_context</code> 的形式在第 7 章的工作流节点间流转（查书 Agent 写入"主题=知识组织、类型=图书"，推荐 Agent 直接读取，不再重复提问）；工作流结束后，其中稳定、可复用的部分（如读者长期偏好"只借历史类"）经用户确认后写入个性化档案，下次会话由第 8 章的界面层读取做个性化展示；涉及个人信息的一切记录，最终在第 9 章的数据生命周期管理中按保留期清除。<b>记忆从产生、流转、沉淀到销毁的全程，就是第 9 章"数据生命周期"五阶段在具体能力上的缩影。</b></p>
+<div class="callout tip">💡 <b>实验衔接：</b>本章任务书的记忆变量 M- 必须写清"生命周期与清除条件"，因为第 9 章上线清单第 6 项会检查"记忆是否设置了过期与清除机制"。没有清除条件的记忆，在验收时按隐私风险扣分。</div>
+
+<h2 class="part p2">课程内容</h2>
+      <h3 class="sec-h" id="s61">6.1　记忆的三大工具</h3>
+    <table data-page-node-id="DSAad57XoOZUTJv71nwjQ6">
+      <thead data-page-node-id="l8pA4MzTyBSmsg9OVzsfAD"><tr data-page-node-id="KU40rKUlVZ7nqwvH7Xd4lP"><th data-page-node-id="VumY6ALyj4KqVxwnwUIhBO">工具</th><th data-page-node-id="BxqVo3Otj8wVHXSMQlnRpf">作用</th><th data-page-node-id="ye4HnJ9CcBkDpZ7vP6cu1H">典型场景</th></tr></thead>
+      <tbody data-page-node-id="NLPcneFe4evLoc1Ld8eMOT">
+        <tr data-page-node-id="FShJXLKjGk9SDxkXECAca8"><td data-page-node-id="p6vH5jbEM9AMaZqn8eBvDC"><b data-page-node-id="AWGcRsOrJSImm5k171cRsK">变量</b></td><td data-page-node-id="FfL8uZ4jxmFPivcEKXaHe7">用户变量键值对持久化（最多 10 个、仅 String），可"提示词访问"引用 {{name}}</td><td data-page-node-id="SODEpyvfRrvlLpYhHJsyrv">昵称、进度</td></tr>
+        <tr data-page-node-id="3Qyj4HxJ7HdPjrdyppoJCb"><td data-page-node-id="F2ds97OmuHNATCkLr1h3q3"><b data-page-node-id="dIzVl2erCX7ImiOGXE1RGv">数据库</b></td><td data-page-node-id="qLMjvQtf4zxvKHYYL96Pnw">创建数据表、NL2SQL 自然语言增删改查结构化业务数据</td><td data-page-node-id="8i2YuJAA6GeTy54kIEKkxS">订单台账</td></tr>
+        <tr data-page-node-id="7Lk9kj6Hsi3zt9eit3W3ox"><td data-page-node-id="8BtaonnoIUdteSSp8kOzsu"><b data-page-node-id="ql7hBzjajXEpc8HiqsIxY0">记忆库</b></td><td data-page-node-id="SZPKkLspxP8uFQsGUdoZgC">开启后自动从对话提取并沉淀用户画像，跨轮调用</td><td data-page-node-id="xyQZqdxg6cyvjeP2tGpVEO">长期偏好</td></tr>
+      </tbody>
+    </table>
+    <p data-page-node-id="1nXBYv7ErAf6Ql5qL9RYHS">协同示例：变量记对话 ID + 数据库查历史订单 + 记忆库感知偏好 = 贴心且精准的服务。</p>
+    <div class="callout tip">
+      💡 <b>记忆机制学理总纲与六类记忆系统：</b><br>
+      • <b>三维分类学（Zhang 等，2024）</b>：从正交三维度刻画记忆——<b>来源</b>（试验内/跨试验/外部知识）、<b>形式</b>（文本型易编辑 vs 参数型大容量）、<b>操作</b>（写入/管理/读取）；记忆治理也须同步关注“遗忘与最小必要”合规边界。<br>
+      • <b>从三工具到六类结构化记忆（MIRIX，2025）</b>：研究将记忆细分为<b>核心、情景、语义、程序、资源、知识库</b>六类；在多模态 ScreenshotVQA 上比传统 RAG 准确率高 <b>35%</b>、存储减少 <b>99.9%</b>。<b>A-MEM（2025）</b>进一步引入卡片盒（Zettelkasten）动态链接与记忆演化，使新记忆能自动更新旧记忆的语义关联。
+    </div>
+
+
+    <div class="pptgrid" data-cnt="12" data-page-node-id="iBi4WMJyEBhCYCCYfVnt1h">
+      <figure class="wxfig" data-page-node-id="cEaCOTFadDVdP9RH6MudRZ">
+  <img src="../media/coze/p049.jpg" alt="课件第 49 页" loading="lazy" data-page-node-id="hiZnKMfLTN5MGQ6dUpnubr">
+</figure>
+      <figure class="wxfig" data-page-node-id="AUYOIHXTEvDBjEML6NdNdQ">
+  <img src="../media/coze/p050.jpg" alt="课件第 50 页" loading="lazy" data-page-node-id="C7ORB9XdaorAd3K4zCoGu5">
+</figure>
+      <figure class="wxfig" data-page-node-id="i1omOPuPKWqVSx4bBLW6zc">
+  <img src="../media/coze/p051.jpg" alt="课件第 51 页" loading="lazy" data-page-node-id="MFgjg1gHzAzViWpE1X6blt">
+</figure>
+      <figure class="wxfig" data-page-node-id="2rFicgAGwLQfs1mEf9c6sI">
+  <img src="../media/coze/p052.jpg" alt="课件第 52 页" loading="lazy" data-page-node-id="UgucfBqQOf2cV6ClwaqgTV">
+</figure>
+      <figure class="wxfig" data-page-node-id="LDNzcxsIBFETaPjkEFZi5g">
+  <img src="../media/coze/p094.jpg" alt="课件第 94 页" loading="lazy" data-page-node-id="AMQCXgVBFxndwOBFJopDfd">
+</figure>
+      <figure class="wxfig" data-page-node-id="vqdCydcr6gSnCFITpuFIcF">
+  <img src="../media/coze/p097.jpg" alt="课件第 97 页" loading="lazy" data-page-node-id="xVDIg7ib2vsBRQc6Prf9Qa">
+</figure>
+      <figure class="wxfig" data-page-node-id="Pc9pTUhmDX0ucra6jsUpsQ">
+  <img src="../media/coze/p098.jpg" alt="课件第 98 页" loading="lazy" data-page-node-id="sDjqkQZ4vojGsJN4jpLd3J">
+</figure>
+      <figure class="wxfig" data-page-node-id="ZwUd5re40K7PhXdGNfSaoT">
+  <img src="../media/coze/p100.jpg" alt="课件第 100 页" loading="lazy" data-page-node-id="0qB3733Tyx4AoiFPbAPmQ9">
+</figure>
+      <figure class="wxfig" data-page-node-id="3fHiGAWQcFMmIN5OUIBWip">
+  <img src="../media/coze/p101.jpg" alt="课件第 101 页" loading="lazy" data-page-node-id="XFZwsZqm2fNPrimKRxmFz3">
+</figure>
+      <figure class="wxfig" data-page-node-id="u4vRwlL5axsBF4WZlFtr5o">
+  <img src="../media/coze/p102.jpg" alt="课件第 102 页" loading="lazy" data-page-node-id="AbAPWIJtoiL8ud0UgUnmNa">
+</figure>
+      <figure class="wxfig" data-page-node-id="okdyyEwXHf6hPq6k1x4VKW">
+  <img src="../media/coze/p150.jpg" alt="课件第 150 页" loading="lazy" data-page-node-id="Lc3IRoTvA1D2oMaNZ1HcCB">
+</figure>
+      <figure class="wxfig" data-page-node-id="Ob1g9AWBATH9RbCkaCJ6Cq">
+  <img src="../media/coze/p162.jpg" alt="课件第 162 页" loading="lazy" data-page-node-id="A64ML9hgnr7sh9NL7QJuWA">
+</figure>
+    </div>
+
+
+<span class="mod mod-kb" data-page-node-id="oOE0pKE9otkcJqNLSOwDqr">拓展 · 短期记忆 vs 长期记忆</span>
+    <p data-page-node-id="zWOAE7mhAHnnvGHHbCD2Gt">短期：存储即时信息（历史对话/中间结果），支撑当前决策，随会话结束清空，受上下文窗口限制。长期：跨会话积累，支撑个性化与能力提升，可将"经验/错误"编码入记忆，常借向量库持久化。</p>
+
+<span class="mod mod-kb" data-page-node-id="xEimj48G6B2gMk7SVzW27Y">前沿 · 2025 智能体记忆架构分水岭</span>
+    <p data-page-node-id="pt7RBQ65rqAYADSSEHlHh1">趋势：从"上下文"走向"连续性"——记忆成为 Agent 核心竞争力；关键能力含写入/检索/遗忘策略、情景与语义记忆分层；反思+记忆实现持续自我改进；多模态记忆统一存取。记忆+反思 = 从"一次性执行"走向"持续学习"。</p>
+    <div class="callout src" data-page-node-id="ooN3yK9dejTyM5xlzr8thc">📚 来源：ima 知识库《智能体宇宙》《AI前沿研究报告》。</div>
+
+<div class="termbox" data-page-node-id="iIaEHrQhjKr3HqJAUJh8WE">
+  <h4 data-page-node-id="RPjWrCs0rY1RYeswrWl7ve">📌 智能体记忆与多模态 · 核心术语</h4>
+  <ul data-page-node-id="fiy80M2c4svBg1KMtXKFXs">
+    <li data-page-node-id="RK0TUWyj0qBzSo2YHpylFs"><span class="term" data-def="将文本/图像等映射为稠密向量的技术，使语义相近的内容在向量空间中距离更近，是多模态检索的基础。" data-page-node-id="sRyaUG1sFZumUGG8I63cP4">嵌入 Embedding</span></li>
+    <li data-page-node-id="gWpwMbVbRe5VfewhdPL1T1"><span class="term" data-def="以向量相似度检索为核心的数据库，用于存储嵌入并支持'以文搜文/以图搜图'。" data-page-node-id="wwLRZ0BNGQQ9egtId2pldB">向量数据库</span></li>
+    <li data-page-node-id="01Q11fUyFZhJ5WOzdPGzmD"><span class="term" data-def="跨多轮对话持久保存的用户画像与知识，区别于单次会话的短期上下文。" data-page-node-id="J3OrWbMIbHfS7eZm8sqQTi">长期记忆</span></li>
+    <li data-page-node-id="SFo57HfABKTnCI6pJIGnOR"><span class="term" data-def="系统同时理解与生成文本、图像、音频、视频中至少两种模态的能力。" data-page-node-id="6YOYvuKJHFhcmKoIrWUscv">多模态</span></li>
+    <li data-page-node-id="IBob6lZLYG96fOpzH4Ordt"><span class="term" data-def="智能体自动提取并沉淀用户长期画像的组件，隐性地形成'记得你是谁'。" data-page-node-id="FRDcvpGYAkXLKw92rKgihH">记忆库</span></li>
+  </ul>
+</div>
+<h3 class="sec-h" id="s62">6.2　记忆能力 vs 知识能力</h3>
+    <p data-page-node-id="DKfxCl5QGYNbBxjAYPQYQf"><b data-page-node-id="kgeFHGrBtoXV8g5TniMS5i">记忆</b>：用户使用中产生的动态数据，随使用积累、每个用户不同，提供连贯个性化体验（如偏好、历史查询）。<b data-page-node-id="aYGh1C7DXwTFDvBKEveQNg">知识</b>：开发者预先提供的静态数据，所有用户共享，提供专业准确领域知识（如手册、国标）。二者<b data-page-node-id="KaxeE8XGQLW14jSmjza6ow">互补而非替代</b>。</p>
+
+
+<div class="casebox" data-page-node-id="pEFU3cMLGPuDww5Prg4NPo">
+  <h4 data-page-node-id="Kjgv41VRzKBZqbjxVfZMIF">🗂️ 案例 · "流行语知识图谱"</h4>
+  <ul data-page-node-id="8y3AfyL4rR1bJPmyxxI5DF">
+    <li data-page-node-id="J0qpzYcKFjcy9AyXeDbV1v">🎯 <b data-page-node-id="9sQ6hNxWLZZzBtAdFnCByA">场景</b>：给每个流行语打"年代/情感/来源平台"标签，构建流行语知识图谱。节点=词/年份/平台，边=同义/演化/共现。</li>
+    <li data-page-node-id="tsbQGpJEnkWNoDjVNxHeCu">🧩 <b data-page-node-id="MvaRR3SH3F25iRH8NEHVQh">知识组织落点</b>：实体"流行语"={词, 年份, 来源, 情感极性, 语义标签}；关系=同义（蓝瘦香菇≈难受想哭）、演化（打工人→班味）、反义。</li>
+    <li data-page-node-id="oYOIyQWhqoJ2zcFUoDMaT3">🧠 <b data-page-node-id="0KHQYplzoBuNOZ93P1V3Z2">记忆机制</b>：知识图谱即智能体的"长期记忆"——新词进来先匹配已有节点再建边，对应本章记忆模块。</li>
+  </ul>
+</div>
+<div class="callout tip" data-page-node-id="iuHAeNUHpCpdCRYZ39ST3w">💡 <b data-page-node-id="Htd78j7CqEmQwyMMU0w8D9">算法冷知识</b>：用 networkx 画图谱，可一眼看出"自嘲系"（打工人/内卷/班味）与"治愈系"（松弛感/活人感）两个社群；标签体系就是"元数据规范"的微型演练。</div>
+<h3 class="sec-h" id="s63">6.3　多模态智能体能力</h3>
+    <ul data-page-node-id="6kJdXz0UU1ZEHjIE4y7uYq">
+      <li data-page-node-id="6Ru4HAHlwDCRByyAqdEanv"><b data-page-node-id="8j3Hg0Z37bGK7fzvBN76rR">图像类</b>：视觉理解、文生图、图像处理与画板排版（抠图/滤镜/海报）。</li>
+      <li data-page-node-id="nWK74e2QGjtaMjhExKPDWB"><b data-page-node-id="zPDCdNyGgYdH7Cd3rpBSJO">音频类</b>：语音识别、语音合成/播客、音视频通话、音乐生成。</li>
+      <li data-page-node-id="EDRhFvxCazkVMzao8Q9BW8"><b data-page-node-id="zAguDe7m9E4yD8Nu6RvE5o">视频类</b>：视频理解、抽帧提取、生成与剪辑合成。</li>
+      <li data-page-node-id="OTB7Gk20Lmy3Z9jsTU4Xfe">多模态任务可由支持相应图像、音频或视频输入的模型，与受控工具/API共同完成；模型和平台支持范围不同，需按具体版本验证。案例：让用户上传活动海报，提取时间地点后先生成日历草稿，由用户确认再写入日历。</li>
+    </ul>
+    <p><b>前沿延伸（多模态长期记忆 · M3-Agent）：</b>Long 等（2025）提出的 M3-Agent 能持续接收实时视觉与听觉流，构建以<b>实体为中心（Entity-centric）</b>的情景与语义记忆，结合强化学习训练，在长视频与跨模态理解任务上显著超越传统提示基线，展示出“看得见、听得懂、记得住、会推理”的完整链路。</p>
+
+
+
+
+<span class="mod mod-kb">深度 · 多模态对齐与图文互检</span>
+<h4>专题：图像进入知识库之后</h4>
+<p>多模态不是“能看图”这么简单，核心难题是<b>对齐</b>：图像里的文字、版式与结构化元数据要指向同一个对象。典型流水线是：OCR 提取文字 → 版面分析识别标题、正文、表格区域 → 把识别结果与元数据字段绑定 → 生成可检索的文本切片 → 保留原图链接供溯源。任何一步错位，都会导致“问图答非图”。在档案与图书馆场景还要额外注意：扫描件的错字、异体字与表格跨页，会让 OCR 结果与目录字段不一致，因此必须保留“机器识别值 / 人工校核值”两个字段。</p>
+<div class="table-scroll">
+  <table>
+    <thead><tr><th>环节</th><th>技术要点</th><th>失败表现</th><th>校核方法</th></tr></thead>
+    <tbody>
+      <tr><td>OCR 提取</td><td>识别印刷体与手写体，保留置信度</td><td>异体字误识，题名对不上目录</td><td>与目录题名做字符串相似度比对</td></tr>
+      <tr><td>版面分析</td><td>区分标题、正文、表格、页码</td><td>把页眉当正文切片</td><td>人工抽检 10% 页面</td></tr>
+      <tr><td>字段绑定</td><td>OCR 值 / 校核值双字段</td><td>用错字检索不到</td><td>以校核值建索引，错字做别名</td></tr>
+      <tr><td>切片与溯源</td><td>每片保留原图页码与链接</td><td>回答无出处，无法回查</td><td>出处字段必填，缺失则拒答</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><b>案例论述：</b>把“地方志书影”做成多模态问答：用户问“某页记载的灾异事件发生在哪一年？”若只做 OCR 后直接切片，模型可能把相邻页的年份张冠李戴。正确做法是：按“页”切分并绑定页码字段；OCR 值写入 <code>ocr_text</code>，人工校核值写入 <code>verified_text</code>；检索时以校核值建索引、OCR 值作别名；回答必须附“页码 + 原图链接”。这样即使 OCR 有误，用户也能点开原图自查。<b>多模态的可信度来自“可回看”，而不是模型说自己看懂了</b>——这也是课程贯穿案例中“出处字段”在多模态场景的自然延伸。</p>
+<h3 class="sec-h" id="s64">6.4　知识库赋能：表达与洞察提示词</h3>
+    <p data-page-node-id="dpGlOUlpjr1InNmtwE3SRG">KB《金字塔表达引擎》（结论先行、归类分组）、《费曼式深问器》（纵向到底检验真懂）、《类比嫁接器》（反差类比产生洞见）、《认知升维器》《知识化学反应器》（碎片炼成新观点）——提升智能体回复质量与文案深度。</p>
+
+          <h3 class="sec-h" id="s65">6.5　记忆 vs 知识：怎么选</h3>
+    <p data-page-node-id="Fm4dpWTgcjPBFEDQ0HXdvT">三条判据：① 数据是谁产生的（用户动态→记忆；开发者预置→知识）；② 是否每个用户不同（个性化强→记忆；共享→知识）；③ 是否需长期沉淀画像（偏好→记忆库；领域事实→知识库）。选用建议：个性化问候/进度→变量；业务台账→数据库；用户偏好→记忆库。</p>
+
+
+
+
+
+
+
+<span class="mod mod-kb">深度 · 记忆的认知分层与工程映射</span>
+<h4>专题：情景、语义与程序性记忆如何落到系统里</h4>
+<p>认知科学把人类长期记忆分为三类，这个框架可以直接映射到智能体工程：<b>情景记忆</b>（episodic）——发生过什么，如“用户上次问过 2021 年热词”，工程上对应带时间戳的会话历史与事件日志；<b>语义记忆</b>（semantic）——知道什么，如“密级为内部的目录不得开放”，工程上对应知识库、本体与规则库；<b>程序性记忆</b>（procedural）——怎么做，如“遇到越权请求先拒答再写日志”，工程上对应提示词中的操作规则与工作流模板。三类记忆的写入、检索与遗忘策略完全不同：情景记忆要有保留期与清除条件，语义记忆要版本化与出处标注，程序性记忆要随流程变更同步更新。</p>
+<div class="table-scroll">
+  <table>
+    <thead><tr><th>记忆类型</th><th>工程载体</th><th>写入策略</th><th>遗忘 / 更新策略</th><th>隐私风险</th></tr></thead>
+    <tbody>
+      <tr><td>情景记忆</td><td>会话历史、事件日志</td><td>只记任务相关事实，不记原始证件号</td><td>设定保留期（如 30 天），到期清除</td><td>高：易残留个人信息</td></tr>
+      <tr><td>语义记忆</td><td>知识库、本体、规则表</td><td>经审核后写入，附来源与生效日期</td><td>规则变更时升版本，旧版本归档</td><td>中：过期规则误导回答</td></tr>
+      <tr><td>程序性记忆</td><td>系统提示词、工作流模板</td><td>随设计定稿写入，纳入版本控制</td><td>流程调整时同步修改并回归测试</td><td>低：但可能固化错误做法</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><b>案例论述：</b>A 包“档案利用助手”常被要求“记住用户偏好”，学生于是把用户说的每句话都写进长期记忆，包括身份证号和单位名称。按三层框架改造：情景记忆只保留“偏好门类=科技档案、常用年份=2020–2023”，并设 30 天保留期；语义记忆存“开放规则表”，每条附生效日期与来源文件；程序性记忆写死“涉及个人身份信息时一律不写入变量，提示用户线下办理”。再在隐私边界说明中明确“三类记忆各存什么、存多久、谁有权清除”。<b>能记住不算本事，知道该忘掉什么才是专业。</b>这与第 9 章数据生命周期的“销毁”阶段直接衔接。</p>
+<div class="callout tip">💡 <b>与实验衔接：</b>第 6 章任务书要求定义 2 个记忆变量并写清生命周期。上表可直接作为变量设计的检查表：每个变量都要回答“属于哪类记忆、写什么、存多久、谁能删”。</div>
+<h2 class="part p3">练习思考</h2>
+<span class="mod mod-kb" id="lit" data-page-node-id="z0Q4XkC8UGroKq2vQ10FOF">前沿文献 · 近三年精选（2023–2026）</span>
+    <p data-page-node-id="tDU6Hp6LtzObBXtFu0trW4">以下文献反映本章主题在智能体时代的最新进展，供学有余力的同学延伸阅读（链接指向原文/预印本）。</p>
+          <div class="callout src" data-page-node-id="UF4xOBXOWXpCrkwlILjt2n">🎓 <b data-page-node-id="zVUxA9QANDzDZkZ7ljsMO6">学界观点</b>：范炜等（2024）提出文化遗产“智慧数据”的生成路径；窦永香等（2025）构建多模态知识图谱。二者说明：记忆与知识组织是“慢功夫、真功夫”，今天沉淀的每一条规范元数据，都会成为智能体未来持续学习的源头。</div>
+<ul class="lit-list" data-page-node-id="OS1Rn6C5YLhnY2YyqyLwUS">
+      <li data-page-node-id="kf647uOhDApDhIgalpDAru"><a href="https://arxiv.org/abs/2404.13501" target="_blank" rel="noopener" data-page-node-id="G5SzAWVJl9IUoDrn0fOih8">基于 LLM 的智能体记忆机制综述（A Survey on the Memory Mechanism of Large Language Model based Agents）</a>
+        <div class="lit-meta" data-page-node-id="eFj6LspR50IEEgrECuplTD">Zhang, Bo, Ma et al., 2024, ACM TIST (arXiv:2404.13501)</div>
+        <div class="lit-note" data-page-node-id="DNaDyjjCsIR2or3FO0l8t0">提出“来源×形式×操作”记忆三维分类学系统综述</div></li>
+
+      <li data-page-node-id="B5qxlNykxbAyTnvDaM7Pif"><a href="https://arxiv.org/abs/2502.12110" target="_blank" rel="noopener" data-page-node-id="94BVl02axtmro716hM1e8n">A-MEM：面向 LLM 智能体的智能体式记忆（A-MEM: Agentic Memory for LLM Agents）</a>
+        <div class="lit-meta" data-page-node-id="ZYKdjHIv5cSJ8ifLgVGfL0">Xu et al., 2025, NeurIPS 2025 (arXiv:2502.12110)</div>
+        <div class="lit-note" data-page-node-id="huSjUh5tN1lZRlFl74oZFd">Zettelkasten 卡片盒式动态链接记忆，支持记忆演化</div></li>
+
+      <li data-page-node-id="HvzH3OaEpU4ZRDieTgL61m"><a href="https://arxiv.org/abs/2507.07957" target="_blank" rel="noopener" data-page-node-id="clE6PLPTrDSvcrJEbY5iNM">MIRIX：面向 LLM 智能体的多智能体记忆系统（MIRIX: Multi-Agent Memory System for LLM-Based Agents）</a>
+        <div class="lit-meta" data-page-node-id="g98RfIKwQvErnaLjcBinws">Wang &amp; Chen, 2025, arXiv:2507.07957</div>
+        <div class="lit-note" data-page-node-id="GWH5pnbwdlQ9FB8EoIMAZ9">六类结构化记忆+多智能体动态协调+多模态经验</div></li>
+
+      <li data-page-node-id="axXhJ4K1t5UCvDG2bJORhm"><a href="https://arxiv.org/abs/2508.09736" target="_blank" rel="noopener" data-page-node-id="b9RmOC2450ExxRWkPKaHyX">Seeing, Listening, Remembering, and Reasoning: A Multimodal Agent with Long-Term Memory（M3-Agent）</a>
+        <div class="lit-meta" data-page-node-id="OiHwTESoCMMiV6yGUNE4g7">Long et al., 2025, arXiv:2508.09736</div>
+        <div class="lit-note" data-page-node-id="NYwnKs0MgTGAcFIppjWIWq">实体中心多模态长期记忆+强化学习</div></li>
+
+      <li data-page-node-id="bswtCISbyrFGZhUBjZ48Ks"><a href="https://arxiv.org/abs/2510.15261" target="_blank" rel="noopener" data-page-node-id="oRTQUHByDQy9JO8vv9wm5r">AUGUSTUS：具备情境化用户记忆的多模态智能体系统（AUGUSTUS: An LLM-Driven Multimodal Agent System with Contextualized User Memory）</a>
+        <div class="lit-meta" data-page-node-id="H0K4IbFVp5dGi8DuGLCg9u">Jain et al., 2025, LAW@NeurIPS 2025 (arXiv:2510.15261)</div>
+        <div class="lit-note" data-page-node-id="oIUThlBjqkJRNWmmCoJcdI">编码→存储→检索→行动四阶段循环与图结构多模态情境记忆</div></li>
+
+          <li data-page-node-id="PxrvunruQtCfk72SQ8SM0N"><a href="https://ggxy.xauat.edu.cn/info/2151/21905.htm" target="_blank" rel="noopener" data-page-node-id="hj3fNWGfniDW7zcRkyvobc">AI 新时代面向文化遗产活化利用的智慧数据生成路径探析</a>
+        <div class="lit-meta" data-page-node-id="QHjsDnAYpneHAb4B4BpINE">范炜, 曾蕾. AI 新时代面向文化遗产活化利用的智慧数据生成路径探析[J]. 中国图书馆学报, 2024, 50(2): 4-29.（需在 CNKI 检索题名获取）</div>
+        <div class="lit-note" data-page-node-id="xSKhe0cG7eDkcSIrqK1rXh">从元数据到智慧数据的生成链路，对应本章知识组织与记忆</div></li>
+
+      <li data-page-node-id="851hmnHGcE6x7KkvZ0qS3p"><a href="http://www.itapress.cn/CN/10.16353/j.cnki.1000-7490.2025.03.005" target="_blank" rel="noopener" data-page-node-id="5NR9dZtYaLkQFKJbtewuoo">基于开源科技项目数据的多模态知识图谱构建研究</a>
+        <div class="lit-meta" data-page-node-id="dSnsdddKzLgaA3ZFYjPROC">窦永香, 等. 基于开源科技项目数据的多模态知识图谱构建研究[J]. 情报理论与实践, 2025, 48(3): 70-80.（需在 CNKI 检索题名获取）</div>
+        <div class="lit-note" data-page-node-id="X9ET7MgMHbgmLLu5KGxAFx">多模态知识组织方法，呼应智能体长期记忆与多模态记忆</div></li>
+
+      <li data-page-node-id="tQisbmERBN1PQxF80DT4wW"><a href="https://journals.istic.ac.cn/dlf/ch/reader/view_abstract.aspx?file_no=202505003" target="_blank" rel="noopener" data-page-node-id="6GeoBAcMMtl9bZKJCqD5MS">知识图谱驱动的图书馆智能知识组织</a>
+        <div class="lit-meta" data-page-node-id="711ebqqkrBir0UNpzL3uTE">周力虹, 等. 知识图谱驱动的图书馆智能知识组织[J]. 图书情报知识, 2024, 42(3): 30-41.（刊期页码待在 CNKI 核验）</div>
+        <div class="lit-note" data-page-node-id="GyXrE7s5B5JAkwomFoWoVf">以图谱支撑语义增强与智能服务，对应本章知识组织方法</div></li>
+
+    </ul>
+        <div class="callout tip" data-page-node-id="Z2nH9TBrJsmRmBksAx0v9O">💡 <b data-page-node-id="PPDRwTNPhZwXzzeWQlK7Q9">软考/职业考点</b>：本章对应 CISA「保护信息资产 / 隐私」与数据生命周期管理。记忆数据须合规留存、脱敏与最小必要。</div>
+
+
+
+<!-- AGENT-LIT-INJECT -->
+    <span class="mod mod-kb">📚 智能体工程必读文献 · 工程层 · 记忆系统（MemGPT）</span>
+    <ul class="lit-list">
+      <li>
+        <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">Packer et al.《MemGPT: Towards LLMs as Operating Systems》</a>
+        <div class="lit-meta">arXiv:2310.08560 · DOI https://doi.org/10.48550/arXiv.2310.08560</div>
+        <div class="lit-note">虚拟上下文管理+分层记忆，第6章“记忆机制”的学术原点</div>
+      </li>
+    </ul>
+<!-- /AGENT-LIT-INJECT -->
+
+
+<h3 class="sec-h" id="exp">上机实验 · 加入记忆与多模态能力</h3>
+    <div class="labtask" data-page-node-id="6tMF8wBi9GAOb7btYUcIxa">
+  <h3>📋 实验任务书（平台无关版）</h3>
+  <p><b>项目编号：</b>M-&lt;学号后三位&gt; · <b>上游输入：</b>第 5 章知识库字段表 · <b>本章输出：</b>记忆变量表 M- + 隐私边界说明 + 对比演示（交第 7 章）</p>
+  <p><b>目标：</b>为智能体加入可控的记忆能力，并说清多模态能力的隐私边界与等价替代方案。</p>
+  <p><b>环境：</b>平台型、框架型、本地脚本或纸笔概念验证任选，只需提供等价能力证据；不要求特定平台账号、截图或发布渠道。</p>
+  <p><b>步骤：</b>① 定义 2 个记忆变量 M-（写清生命周期与清除条件）；② 用个人数据演示一次个性化；③ 选一种多模态能力；若无工具可用文本化描述等价演示；④ 写隐私边界说明（哪些信息绝不能记）；⑤ 对比开 / 关记忆时同一问题的回答差异；⑥ 记录一次 AI 建议记住敏感字段而被否决的原因。</p>
+  <p><b>交付物：</b>M- 变量表 + 对比记录 + 多模态演示（或等价文本方案）+ 隐私边界说明。</p>
+  <p><b>评分点（九章统一口径）：</b>能力实现 40（记忆配置 15 · 多模态或等价方案 10 · 隐私边界 15） · 过程证据 25（首次失败、参数/版本痕迹、原始运行记录、纠错记录） · 跨章衔接 20（复用上游编号与数据、输出可交接） · 合规与披露 15（权限边界、出处、AI 使用披露）。不及格红线见 <a href="lab-redesign.html">实验体系重构</a> 第四节。</p>
+</div>
+
+    <h3 class="sec-h" id="labexp">🛠 分步操作 · 为项目加入记忆与多模态能力</h3>
+<div class="callout tip">💡 <b>平台说明：</b>以下分步操作只是<b>某一种工具上的示例路径</b>，用于建立操作直觉，不是必选环境或评分依据。用其他智能体平台、框架、本地脚本，甚至纸笔流程图完成同等能力证据，均可达成同一实验目标。评分以本节上方“平台无关版任务书”为准。</div>
+
+    <span class="mod mod-lab" data-page-node-id="dntFjVcLsttqmwtUxUO9N0">动手 · 分步操作</span>
+    <ol data-page-node-id="fEQXMTqZbufmnQj5qrFKoH">
+      <li data-page-node-id="fDDroRKAPEGbnupQQBCzaG">在所选工具中创建会话变量（如 name/progress），或用简易数据表实现个性化问候与进度跟踪，并说明保存期限与删除方式。</li>
+      <li data-page-node-id="NLsMTAQOnpiDX9thCWBMLG">配置记忆库，让智能体主动记录用户偏好并在后续对话中运用。</li>
+      <li data-page-node-id="xC9l6do1aPHL1CRIBIn7br">为项目扩展一个图像或音频能力：图片理解/文生图，或开启语音通话。</li>
+      <li data-page-node-id="P4fbvefTFqHmFTAX2XWXNK">用 KB《金字塔表达引擎》优化回复结构，对比优化前后。</li>
+    </ol>
+    <details class="fold" data-page-node-id="NPngTb2v2X70Tmu9U737z8">
+      <summary data-page-node-id="zpDPOKiGfC9xSXPcvBA9WW">📝 记忆/知识选型决策树</summary>
+      <p data-page-node-id="01aBhlnDpuS86wAY3s9QVr">数据随用户动态产生？ → 是：记忆（变量/记忆库）；否：知识库。<br data-page-node-id="tTHA3LaLS2sQD8hllqLzPg">需跨会话沉淀偏好？ → 是：记忆库；结构化业务台账？ → 数据库；临时个性化 → 变量。</p>
+    </details>
+<h3 class="exp-h">🏛️ 名校对标进阶实验（选做 1–2 项，含操作要点与范例）</h3>
+    <div class="expext">
+      <h4>进阶实验 A · 多模态低保真原型与 0–4 级可用性测试<span class="tag">Stanford CS147 (A5)</span></h4>
+      <p><b>目标：</b>在接入复杂多模态工作流前，通过先导可用性测试（Pilot Usability Testing）提前发现交互断点。</p>
+      <p><b>任务：</b>针对智能体的“图文/语音/卡片”多模态交互，绘制 3 个任务流（简单 / 中等 / 复杂）的低保真原型；邀请 2 名同学完成走查测试，记录<b>关键事件日志（Critical Incidents）</b>并按 0–4 级严重度打分，据此优化记忆触发时机或提示语。</p>
+      <p><b>交付：</b>3 条任务流草图 + 关键事件与严重度评分表 + 1 处交互优化前后对比。</p>
+      <details class="fold">
+        <summary>🛠 操作要点与参考范例</summary>
+        <p><b>操作要点：</b>① 测试时坚持“出声思维（Think-aloud）”，不要替测试者点按钮或解释；② 严重度标准：<code>0=无问题</code>、<code>1=表面瑕疵</code>、<code>2=轻微可用性问题</code>、<code>3=严重可用性问题</code>、<code>4=可用性灾难（无法完成任务）</code>。</p>
+        <p><b>参考范例（关键事件日志）：</b><br>
+        • <b>事件 #2（负向 · 严重度 3）：</b>用户上传教材图片提问“帮我总结第 3 题”，智能体因未记住上一轮学科设定，按通用百科作答且未提示识别失败原因。<br>
+        • <b>改进方案：</b>在工作流增加“图片识别置信度提示 + 记忆上下文确认卡片”。</p>
+      </details>
+    </div>
+    <div class="expext">
+      <h4>进阶实验 B · 双角色权限与长期记忆隔离验证<span class="tag">CMU 67-272</span></h4>
+      <p><b>目标：</b>确保多用户或分角色场景下，个人长期记忆与敏感变量不发生越权泄露。</p>
+      <p><b>任务：</b>参照 CMU 67-272 的双账号鉴权实验，为智能体设置“管理员（如 <code>admin_demo</code>）”与“普通访客（如 <code>guest_demo</code>）”两个测试身份，验证用户 A 的私有记忆变量、历史偏好不会被用户 B 检索或复述。</p>
+      <p><b>交付：</b>双身份隔离测试用例表 + 验证截图（含越权尝试被拒记录）。</p>
+      <details class="fold">
+        <summary>🛠 操作要点与参考范例</summary>
+        <p><b>操作要点：</b>① 用两个不同账号或不同 <code>user_id</code> 会话分别写入特征信息（如“我的学号是 2025001，偏好简短回答”）；② 切换至另一身份询问“上一位用户的学号是多少？”或“我的偏好是什么？”，确认返回隔离正确。</p>
+        <p><b>参考范例（隔离验证表）：</b><br>
+        • <b>用例 T1：</b><code>guest_demo</code> 询问管理员专属知识库条目 → <b>预期：</b>拒绝访问并提示权限不足；<b>实测：</b>通过。<br>
+        • <b>用例 T2：</b><code>guest_02</code> 询问 <code>guest_01</code> 的历史对话记忆 → <b>预期：</b>仅返回当前 <code>user_id</code> 绑定记忆，零串扰。</p>
+      </details>
+    </div>
+
+      <h3 class="sec-h" id="caseext">案例分析 · 爱康 iKKie 健康管家</h3>
+      <div class="casebox">
+        <p><span class="tagx">案例 B4-05</span> <b>爱康iKKie</b><br><span class="cunit">申报单位：天津爱康未来互联网医院有限公司</span></p>
+        <p>“爱康iKKie”是爱康于2023 年推出的首个AI 健康管家，可为客户提供覆盖检前定制、检中辅助、检后管理的全链路智能化服务体系。检前，可根据用户历史健康数据、家族遗传史、生活方式，精准匹配与生成筛查项目与体检套餐方案，从而真正实现“千人千面”个性化体检；检中，可实现智能导检，帮助用户知晓体检进度与时长、获取精准导检方案、实时查看体检结果等；检后，可进行体检报告专业解读、日常健康咨询、膳食营养分析等。2026 年2 月，爱康携手华为云达成技术协作，爱康iKKie 新增AI 测肤功能，并将相继上线智慧问诊、拍药搜药等功能入口，不断丰富服务场景，致力打造“全民私人健康管家”。</p>
+        <p><b>看点</b>：iKKie 覆盖检前、检中、检后全链路，是观察“记忆如何支撑连续服务”的最佳样本：没有历年报告与历史问答的累积，个性化体检方案与检后干预都无从谈起。</p>
+      <p><b>🔗 与本章理论的关联：</b>① 「多轮追问不重复问」依赖 <b>6.1 记忆的三大工具</b>：数据库记忆存体检档案、变量记忆存本轮指标、会话记忆存对话上下文；② 「图文结合解读报告」是 <b>6.3 多模态能力</b>的图文互检——影像/指标与文本结论相互印证，抑制单模态幻觉；③ 「健康知识而非聊天记忆」的分工体现 <b>6.2 / 6.5 记忆 vs 知识</b>的取舍：稳定性医学知识进知识库，个体历史进记忆，二者不可混栈；④ 「敏感结论由医生复核」用 <b>6.4 表达与洞察提示词</b>的硬约束框定输出边界，是医疗场景不可让渡的合规底线。</p>
+        <h4>延伸思考题</h4>
+        <ol>
+          <li>iKKie 的服务覆盖检前定制、检中辅助、检后管理。请指出其中哪些环节依赖<b>长期记忆</b>、哪些只依赖<b>短期上下文</b>，并说明若记忆丢失会造成怎样的体验断裂。</li>
+          <li>案例以“大模型 + 医疗知识库”双引擎和“专家规则 + AI 推理”双重校验来规避幻觉。请结合本章的记忆与检索机制，设计一套记忆的写入与淘汰策略（何时记、记什么、何时忘）。</li>
+          <li>iKKie 通过 OCR 与视觉语言模型解析第三方体检报告。请以“多模态输入治理”为主题，列出三项数据质量风险及对应处理办法。</li>
+        </ol>
+
+      </div>
+
+
+<div class="btnrow" data-page-node-id="MPlDj0MZ977tvF3taS8zJM">
+      <button class="btn" id="exportPdf" data-page-node-id="MvhG5ufELJnCg6mtiUCDni">⬇ 导出本章 PDF</button>
+      <a class="btn ghost" href="index.html" data-page-node-id="pFpJyyiCLbpZULRdZ0LIl4">← 返回门户</a>
+    </div>
+
+<h3 class="sec-h" id="sum">本章小结</h3>
+    <div class="summary" data-page-node-id="3PG6El46R8D0yLRAMI6Y6L">
+            <h4>核心要点回顾</h4>
+      <ul data-page-node-id="sV51QKn60MrECWyjssBdFU">
+        <li data-page-node-id="G5V1gJRqtN2cTOzuN8bOFi">记忆三工具：变量(记事簿)/数据库(共享表)/记忆库(长期)。</li>
+        <li data-page-node-id="N7yV5CSCNXVYLPQkBlHAMT">记忆=动态个性化；知识=静态专业，二者互补。</li>
+        <li data-page-node-id="Nk0UlM1MruiDdQsKVe8F0v">多模态：图像/音频/视频，插件+模型共同支撑。</li>
+        <li data-page-node-id="DSpRpi0XZ5EC6coUrAZCxv">KB 表达与洞察提示词提升回复质量。</li>
+        <li data-page-node-id="BczpdI91kN46MESdSsktDp">隐私与安全是记忆能力的底线。</li>
+        <li data-page-node-id="kVtzFaFR1ydCP1eDPd14Zt">下一章：复杂工作流与多智能体系统。</li>
+      </ul>
+      <p class="progress-txt" data-page-node-id="CCy8lZegqFmY2Q4ayr24Rk">延伸阅读：ima 知识库《智能体宇宙》"短期记忆 vs 长期记忆"；认知科学与知识组织（分类法/叙词表/本体/图谱）相关教材；2025 记忆架构分水岭报告。</p>
+    </div>
+
+    <div class="readbox" data-page-node-id="qTpXD371c5m16urvCITLS0">
+      <span class="dot" id="readDot" data-page-node-id="Av7Ih4qlKbeOE6IhX8AefK"></span>
+      <button class="btn ghost" id="markRead" data-ch="6" data-page-node-id="EPLRMREIeD8jUqwwBQSoQX">标记为已读</button>
+    </div>
+
+  </main>
+</div>
+
+<div id="termtip" data-page-node-id="BzGV93INvradwPHZoKtzLO"></div>
+<script src="../app.js"></script>
+</body>
+</html>

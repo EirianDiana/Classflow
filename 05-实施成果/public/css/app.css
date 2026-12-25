@@ -225,7 +225,7 @@ p { margin: 0; }
 .student-head .who { font-size: 13px; opacity: .88; }
 .student-head .code-chip { background: rgba(255, 255, 255, .14); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
 .student-content { flex: 1; padding: 16px 16px 84px; display: flex; flex-direction: column; gap: 14px; }
-.student-tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid var(--line); padding: 6px 8px 10px; gap: 4px; z-index: 10; }
+.student-tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(6, 1fr); background: #fff; border-top: 1px solid var(--line); padding: 6px 8px 10px; gap: 4px; z-index: 10; }
 .stu-tab { border: 0; background: transparent; border-radius: 10px; min-height: 44px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; }
 .stu-tab .dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
 .stu-tab.active { background: var(--brand-soft); color: var(--brand-2); }
@@ -259,6 +259,18 @@ p { margin: 0; }
 .ai-thinking { color: var(--muted); }
 .ai-meta { font-size: 11px; color: var(--muted); }
 .ai-qa .ai-q, .ai-qa .ai-a { margin-top: 4px; }
+
+/* ── 课件放映与教材阅读 ── */
+.field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.slide-stage { margin-top: 12px; height: 64vh; min-height: 320px; border-radius: 12px; padding: 12px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 85% 15%, #1d4f48, #0b1f1c 65%); }
+.slide-stage .slide-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .35); }
+.slide-stage .empty-box { background: transparent; color: #b8d6d0; border-color: rgba(255, 255, 255, .22); }
+#slideStageCard:fullscreen { display: flex; flex-direction: column; background: #0b1f1c; padding: 14px 18px; }
+#slideStageCard:fullscreen h3 { color: #e6f3f0; }
+#slideStageCard:fullscreen h3 .muted { color: #9fc4bd; }
+#slideStageCard:fullscreen .slide-stage { flex: 1; height: auto; min-height: 0; margin-top: 10px; }
+.book-frame { width: 100%; height: 72vh; min-height: 420px; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.book-frame-mobile { height: 64vh; min-height: 360px; }
 
 /* ── Toast ── */
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: #10332d; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 99; max-width: 90vw; }

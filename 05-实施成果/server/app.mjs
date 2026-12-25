@@ -27,6 +27,7 @@ import { buildAudit, recordEvent } from "./audit.mjs";
 import { confirmRollCall, createRollCall, getRound, verifyRollCall } from "./rollcall.mjs";
 import { exportLocalSnapshot, pushArchiveToGithub } from "./archive.mjs";
 import { aiSettings, askAi, countRoomAi, listRoomAi, listStudentAi } from "./ai.mjs";
+import { createTextbook } from "./textbook.mjs";
 
 const TEACHER_COOKIE = "cf_teacher";
 const STUDENT_COOKIE = "cf_student";
@@ -44,6 +45,7 @@ export function createApp({
 }) {
   const publicDir = path.join(rootDir, "public");
   const gateway = createGateway({ db, config, now });
+  const textbook = createTextbook({ rootDir });
   const router = new Router();
   const loginGuard = new LoginGuard();
 
@@ -629,6 +631,25 @@ export function createApp({
 
       if (req.method !== "GET" && req.method !== "HEAD") {
         return sendText(res, 405, "Method Not Allowed");
+      }
+
+      // 在线数字教材与教材 PPT 静态资源（只读、无需登录）：仅允许 textbook 目录内的文件
+      if (pathname === "/textbook" || pathname.startsWith("/textbook/")) {
+        if (!textbook.exists()) {
+          return sendText(res, 404, "教材资源未准备：请在 05-实施成果 目录运行 npm run prep-textbook");
+        }
+        const rel = pathname.replace(/^\/textbook\/?/, "");
+        if (!rel) {
+          res.writeHead(302, { ...BASE_HEADERS, Location: `/textbook/${encodeURIComponent("html教材")}/index.html` });
+          return res.end();
+        }
+        if (rel === "index.json") return sendJson(res, 200, textbook.index());
+        const bookFile = textbook.resolve(rel);
+        if (!bookFile) return sendText(res, 404, "教材资源不存在");
+        if (!sendFile(res, bookFile, { cacheControl: "public, max-age=3600" })) {
+          return sendText(res, 404, "教材资源不存在");
+        }
+        return;
       }
 
       // 静态资源：仅允许 public 目录内的文件

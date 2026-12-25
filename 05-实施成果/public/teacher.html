@@ -31,6 +31,8 @@
       <button class="nav-item active" data-sec="overview" type="button">课堂概览</button>
       <button class="nav-item" data-sec="roster" type="button">名单与出勤</button>
       <button class="nav-item" data-sec="interact" type="button">随堂互动</button>
+      <button class="nav-item" data-sec="slides" type="button">课件放映</button>
+      <button class="nav-item" data-sec="book" type="button">教材阅读</button>
       <button class="nav-item" data-sec="ai" type="button">AI 答疑</button>
       <button class="nav-item" data-sec="rollcall" type="button">随机点名</button>
       <button class="nav-item" data-sec="archive" type="button">数据归档</button>
@@ -98,6 +100,7 @@
                 <li><span class="step">3</span><span>到「随机点名」抽签，学生端确认在场后可点「复核抽签」验证结果可复算。</span></li>
                 <li><span class="step">4</span><span>到「数据归档」导出本地快照或推送到 GitHub；到「公平审计」查看秒答、同设备多学号等线索。</span></li>
                 <li><span class="step">5</span><span>学生在「AI 答疑」提问后，到「AI 答疑」查看问答记录，结合共性问题讲评。</span></li>
+                <li><span class="step">6</span><span>到「课件放映」选择教材自带 PPT 章节全屏放映（支持键盘翻页与本地图片课件）；到「教材阅读」在页面内打开数字教材任意章节。</span></li>
               </ul>
             </div>
             <div class="card">
@@ -188,6 +191,51 @@
                 <div class="empty-box">暂无弹幕</div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- 课件放映 -->
+        <section id="sec-slides" class="panel hidden">
+          <div class="card">
+            <h3>课件放映 <small class="muted" id="slideDeckInfo"></small></h3>
+            <p class="hint">支持<b>教材自带 PPT</b>（按章载入）与<b>本地图片课件</b>（JPG / PNG / WebP 可多选，按文件名顺序放映；PPTX 请先在 WPS / PowerPoint 中导出为图片）。放映时可用键盘 <b>←</b> <b>→</b> / 空格翻页，<b>Home</b> / <b>End</b> 跳到首尾，<b>Esc</b> 退出全屏。本地图片只在浏览器本页处理，不会上传服务器。</p>
+            <div class="row-inline">
+              <label class="field-inline">
+                <span>教材 PPT</span>
+                <select id="slideChapter" class="input input-sm" style="width:auto"><option value="">加载中…</option></select>
+              </label>
+              <button id="btnSlideLoad" class="btn btn-primary btn-sm" type="button">载入并放映</button>
+              <label class="btn btn-ghost btn-sm" for="slideFiles">导入本地图片…</label>
+              <input id="slideFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            </div>
+          </div>
+          <div class="card" id="slideStageCard">
+            <div class="row-between">
+              <h3>放映舞台 <small class="muted" id="slidePageInfo">未载入课件</small></h3>
+              <div class="row-inline">
+                <button id="btnSlidePrev" class="btn btn-ghost btn-sm" type="button" disabled>上一页</button>
+                <button id="btnSlideNext" class="btn btn-ghost btn-sm" type="button" disabled>下一页</button>
+                <button id="btnSlideFull" class="btn btn-primary btn-sm" type="button" disabled>全屏放映</button>
+              </div>
+            </div>
+            <div id="slideStage" class="slide-stage"><div class="empty-box">请选择教材 PPT 章节，或导入本地图片</div></div>
+          </div>
+        </section>
+
+        <!-- 教材阅读 -->
+        <section id="sec-book" class="panel hidden">
+          <div class="card">
+            <div class="row-between">
+              <h3>在线数字教材 <small class="muted">《信息系统分析与设计》配套数字教材</small></h3>
+              <div class="row-inline">
+                <select id="bookChapter" class="input input-sm" style="width:auto"><option value="">加载中…</option></select>
+                <button id="btnBookOpen" class="btn btn-ghost btn-sm" type="button">打开章节</button>
+                <button id="btnBookHome" class="btn btn-ghost btn-sm" type="button">教材目录</button>
+                <a id="bookNewTab" class="btn btn-ghost btn-sm" href="/textbook/html教材/index.html" target="_blank" rel="noopener">新窗口打开</a>
+              </div>
+            </div>
+            <p class="hint">教材页面随服务离线可用，可在教材内切换章节与附录；章节页内嵌对应 PPT 图片。若学校电脑屏幕较小，建议点「新窗口打开」或全屏放映。</p>
+            <iframe id="bookFrame" class="book-frame" title="在线数字教材" src="about:blank"></iframe>
           </div>
         </section>
 

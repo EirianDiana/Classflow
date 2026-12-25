@@ -40,6 +40,22 @@
       </div>
     </section>
 
+    <section id="tab-book" class="stu-section hidden">
+      <div class="card">
+        <div class="row-between">
+          <h3>数字教材</h3>
+          <span class="badge badge-brand">ISAD</span>
+        </div>
+        <div class="row-inline">
+          <select id="sBookChapter" class="input input-sm" style="flex:1;min-width:120px"><option value="">加载中…</option></select>
+          <button id="sBookOpen" class="btn btn-ghost btn-sm" type="button">打开章节</button>
+          <button id="sBookHome" class="btn btn-ghost btn-sm" type="button">目录</button>
+        </div>
+        <iframe id="sBookFrame" class="book-frame book-frame-mobile" title="在线数字教材" src="about:blank"></iframe>
+        <p class="hint">《信息系统分析与设计》配套数字教材，可离线阅读；章节页内嵌本章 PPT 图片，上下滑动学习。</p>
+      </div>
+    </section>
+
     <section id="tab-rollcall" class="stu-section hidden">
       <div id="sCallArea">
         <div class="empty-box">加载中…</div>
@@ -74,6 +90,7 @@
   <nav class="student-tabs">
     <button class="stu-tab active" data-tab="danmaku" type="button"><span class="dot"></span>互动</button>
     <button class="stu-tab" data-tab="answer" type="button"><span class="dot"></span>答题</button>
+    <button class="stu-tab" data-tab="book" type="button"><span class="dot"></span>教材</button>
     <button class="stu-tab" data-tab="rollcall" type="button"><span class="dot"></span>点名</button>
     <button class="stu-tab" data-tab="ai" type="button"><span class="dot"></span>AI答疑</button>
     <button class="stu-tab" data-tab="attend" type="button"><span class="dot"></span>出勤</button>
