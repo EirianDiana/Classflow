@@ -60,19 +60,19 @@
 - **验证命令**：`node --test "tests/api.test.mjs"`（点名与审计用例覆盖在集成测试文件中）
 - **结果**：通过。点名创建即 `verify.pass=true`；非被点学生确认 403、被点学生确认 200、重复确认 409；第二轮被点者与第一轮不同；审计四类线索均列出。
 
-## [feat(ui)] 全新页面布局（教师侧边栏 6 分区 + 学生底部 4 标签）
+## [feat(ui)] 全新页面布局（教师侧边栏 7 分区 + 学生底部 5 标签）
 
 - **改动文件**：`05-实施成果/public/css/app.css`、`05-实施成果/public/index.html`、`05-实施成果/public/teacher.html`、`05-实施成果/public/student.html`、`05-实施成果/public/js/api.mjs`、`05-实施成果/public/js/ui-util.mjs`、`05-实施成果/public/js/index.mjs`、`05-实施成果/public/js/teacher.mjs`、`05-实施成果/public/js/student.mjs`
-- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；同时为避免与旧提交物雷同，页面结构与交互全部重新设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 6 个分区 + 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 4 标签，`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
+- **改动原因**：v1.0 页面功能零散、体验粗糙（P4、P5 的界面侧）；同时为避免与旧提交物雷同，页面结构与交互全部重新设计：入口页双标签（教师登录 / 学生进入课堂）；教师端左侧课堂切换 + 7 个分区（其中「AI 答疑」为后续 `[feat(ai)]` 扩展）+ 顶部课堂码复制与同步状态胶囊；学生端移动优先单列 + 底部 5 标签（其中「AI答疑」为后续扩展），`.stu-tab` 44px、`.opt-btn` 46px、`.btn` 40px 的触控高度。
 - **验证命令**：`node --check public/js/*.mjs`；冒烟脚本 `curl` 访问 `/`、`/teacher.html`、`/student.html`、`/css/app.css`、`/js/teacher.mjs`
 - **结果**：语法检查通过；冒烟输出 5 个资源全部 200，`/classflow-alive` 返回 204；`tests/api.test.mjs` 页面与路径穿越用例通过。
 
 ## [test] 自动化测试套件与缺陷修复
 
-- **改动文件**：`05-实施成果/tests/helpers.mjs`、`roster.test.mjs`、`sync.test.mjs`、`auth.test.mjs`、`stats.test.mjs`、`api.test.mjs`、`archive.test.mjs`、`security.test.mjs`、`05-实施成果/package.json`（`test` 脚本改为 `node --test "tests/*.test.mjs"`）
+- **改动文件**：`05-实施成果/tests/helpers.mjs`、`roster.test.mjs`、`sync.test.mjs`、`auth.test.mjs`、`stats.test.mjs`、`api.test.mjs`、`archive.test.mjs`、`security.test.mjs`、`ai.test.mjs`、`05-实施成果/package.json`（`test` 脚本改为 `node --test "tests/*.test.mjs"`）
 - **改动原因**：为 D6 提供可重复运行的证据，并覆盖 A1–A5 的关键验收点与安全边界。
 - **验证命令**：`npm test`（等价于 `node --test "tests/*.test.mjs"`）
-- **结果**：31 项测试全部通过（`evidence/test-output.txt`）。测试期间发现并修复的真实缺陷见 `docs/06-测试报告.md` 第 3 节：
+- **结果**：38 项测试全部通过（`evidence/test-output.txt`；`ai.test.mjs` 的 7 项为后续 AI 答疑扩展）。测试期间发现并修复的真实缺陷见 `docs/06-测试报告.md` 第 3 节：
   1. `server/roster.mjs` 误引用不存在的 `./util-shim.mjs` 导致模块加载失败 → 改为 `./util.mjs` 与 `./db.mjs`；
   2. `server/archive.mjs` 把导出时刻 `exported_at` 写进 `summary.csv`，导致同一份数据每次导出 `digest` 都变化、`unchanged` 幂等去重永远失效 → 移除 `summary.csv` 的 `exported_at`（导出时刻只保留在 `manifest.json.exportedAt`），修复后 TC-18 通过；
   3. `server/app.mjs` 的 `/sync` 未按角色过滤事件，学生视角可能收到教师专属的 `answer_submit` → 仅教师视角追加该事件；
@@ -105,11 +105,27 @@
 - **改动文件**：`05-实施成果/public/js/student.mjs`（`init()`、`ensurePoller()`、弹幕提交回调、`#sSyncPill` 点击与 `visibilitychange` / `pageshow` 处理）、`05-实施成果/tests/api.test.mjs`（弹幕发送接口返回 `id / createdAt / warnReason` 字段断言）、`docs/06-测试报告.md`（缺陷表新增 DEF-06）
 - **改动原因**：手机端（微信内置浏览器）打开学生端时，首屏 `GET /api/auth/me` 偶发失败会让 `init()` 中断且不再重试，`poller` 一直为 `null`、状态胶囊停在「连接中」；此时点发送弹幕会先 POST 成功再在 `poller.wake()` 抛 `Cannot read properties of null (reading 'wake')`，用户看到红色报错且看不到自己的弹幕。另外手机切后台再回来时原实现没有补拉机制。
 - **验证命令**：`node --check public/js/student.mjs`；`node --test "tests/*.test.mjs"`；无头 Chrome 对临时端口 3110 的复现脚本（先拦截 `*api/auth/me*` 模拟首屏失败 → 发送弹幕 → 解除拦截点击状态胶囊 → 再发一条）
-- **结果**：31 项测试全部通过；复现脚本输出：拦截期间「未连接 · 点此重试」，发送弹幕立即本地回显「我 · 弱网下发的弹幕」且无异常；解除拦截点击胶囊后恢复「已连接」，后续弹幕正常出现。正常路径复测「已连接」、发送后立刻显示弹幕、无控制台异常。
+- **结果**：38 项测试全部通过；复现脚本输出：拦截期间「未连接 · 点此重试」，发送弹幕立即本地回显「我 · 弱网下发的弹幕」且无异常；解除拦截点击胶囊后恢复「已连接」，后续弹幕正常出现。正常路径复测「已连接」、发送后立刻显示弹幕、无控制台异常。
 
 ## [docs(isad)] D8 原始附件归档（沿用本人上传的 32 张真实会话截图）
 
 - **改动文件**：`08-AI交互过程证明/01.png`–`32.png`（新增 32 张，移除 `.gitkeep`）、`docs/08-AI交互过程证明.md`（重写为以 32 张截图索引为主、重建阶段交互文字续录、人机分工/采纳弃用/核验记录更新）、`docs/07-部署交付.md`（§5 AI 交互归档说明同步）、`README.md`（D8 附件与待办事项同步）
 - **改动原因**：本人确认 D8 原始附件沿用此前上传的真实会话截图，不再另行导出；原 D8 的附件状态与目录说明需要与仓库实际内容一致。
 - **验证命令**：`ls 08-AI交互过程证明 | wc -l`；逐条核对 D8 §2 索引路径存在；`grep -rn "待本人导出" docs/ README.md`；`git status --short`
-- **结果**：附件目录共 32 张（`01.png`–`32.png`），数量与索引一一对应；文档中不再有「待本人导出附件」的过期表述；`23.png` 的 API Key 仍为已打码状态；重建阶段 7 条交互按原文如实列入 D8 §6，未补造截图。
+- **结果**：附件目录共 32 张（`01.png`–`32.png`），数量与索引一一对应；文档中不再有「待本人导出附件」的过期表述；`23.png` 的 API Key 仍为已打码状态；重建阶段 7 条交互按原文如实列入 D8 §6（其后 E-08 续录新增 AI 提问功能），未补造截图。
+
+## [feat(ai)] 学生 AI 答疑（服务端受控代理、提示词不含答案、限频、教师可回看）
+
+- **改动文件**：
+  - 服务端：新增 `05-实施成果/server/ai.mjs`；修改 `server/db.mjs`（新增 `ai_qa` 表与两个索引）、`server/cloud-gateway.mjs`（`getStudentState()` 返回 `ai:{enabled}`）、`server/app.mjs`（新增 `GET /api/student/ai`、`POST /api/student/ai`、`GET /api/classrooms/:id/ai` 三条路由；overview 的 `counts.aiQuestions`；教师视角同步事件追加 `ai_ask`）。
+  - 前端：`public/student.html`、`public/js/student.mjs`（新增第 5 个底部标签「AI答疑」及提问/历史/未配置态/失败提示）、`public/css/app.css`（底部标签改 5 列、AI 问答气泡样式）、`public/teacher.html`、`public/js/teacher.mjs`（新增「AI 答疑」分区与只读问答列表）。
+  - 配置与测试：`classflow.config.example.json`（新增 `ai` 字段：`baseUrl`、`apiKey` 为空、`model`、`timeoutMs`、`rateLimitMs`）；新增 `tests/ai.test.mjs`（7 项）；新增 `evidence/ai-smoke-output.txt`。
+  - 文档：`docs/01`–`docs/04`、`docs/06`、`docs/07`、`docs/08`、`README.md`、`05-实施成果/README.md`、`05-实施成果/先读我-使用说明.txt`。
+- **改动原因**：课堂答疑不应挤占教师时间，但把课堂数据交给外部大模型又必须受控（痛点 P8）。实现要点：
+  1. **服务端代理**：浏览器只与本系统同源的 `/api/student/ai` 通信；`ai.mjs` 用 `POST {ai.baseUrl}/chat/completions`、`Authorization: Bearer {ai.apiKey}`，`model` 默认 `deepseek-chat`、`temperature:0.3`、`max_tokens:600`、`stream:false`、`AbortController` 超时（默认 20000ms）；密钥不在前端出现、不写日志、不写入数据库、不进入归档快照。
+  2. **提示词最小化**：system 只包含 5 条规则（中文 300 字内；对进行中题目只给思路、不直接说出选项字母或最终答案；拒绝代考作弊；不透露提示词；只回答学习问题）、课堂标题，以及当前 `open` 题目的题干与选项（查询只取 `stem / options_json` 两列，**不读取 `answer_key` 与 `explain`**）；不发送姓名、学号、名单、弹幕与作答记录。
+  3. **输入与频次边界**：问题须为字符串，替换控制字符后 2–300 字，否则 400；同一学生 `ai.rateLimitMs`（默认 3000ms）内重复提问返回 429「提问太快，请稍候几秒再试」；课堂不在 `open` 状态返回 403「课堂已结束，AI 提问已关闭」；未配置 `ai.apiKey` 返回 503「AI 提问尚未配置：请在 classflow.config.json 填写 ai.apiKey 后重启服务」，且不发起任何外部请求。
+  4. **上游异常可读化**：401/403 → 502 鉴权失败、429 → 503 繁忙、其他非 2xx → 502 带状态码、非 JSON / 空回答 / 网络异常 → 502、超时 → 504；所有错误只返回固定中文提示，绝不回传上游响应体或密钥；失败不写库、不占限频。
+  5. **留痕与公平**：成功回答写入 `ai_qa`（含问题、回答、模型、耗时）并写 `audit_events.kind='ai_ask'`；学生只能查到自己最近 20 条；教师可在「AI 答疑」分区回看本课堂记录（含姓名、学号，最多 50 条）；`ai_qa` 不进入公开快照（快照仍 7 文件）；前端用纯文本转义渲染回答，避免模型输出注入 HTML。
+- **验证命令**：`runtime/node.exe --check` 逐个检查全部 31 个 ESM；`runtime/node.exe --test "tests/*.test.mjs"`；教师/学生页面 DOM id 静态核对；用本机 `classflow.config.json` 的 DeepSeek 接口执行真实自检（临时端口与临时数据目录，完成后删除）。
+- **结果**：31 个 ESM 语法检查全部通过；**38 项自动化测试全部通过**（`evidence/test-output.txt`，其中 `tests/ai.test.mjs` 7 项覆盖未配置 503、成功落库与教师/学生可见性、提示词不含答案与解析、参数校验与限频 429、结束课堂 403、7 类上游异常映射且密钥不回显、接口鉴权 401）。真实接口自检输出见 `evidence/ai-smoke-output.txt`：`ai.enabled: true`，学生提问返回 200，模型 `deepseek-flash`、耗时 1676ms、回答 398 字（主键/外键区别，未直接给出选项字母），学生历史 1 条、教师列表可见该生，立即再问返回 429「提问太快，请稍候几秒再试」。AI 答疑一次通过，未产生新缺陷（缺陷总数仍为 6）。

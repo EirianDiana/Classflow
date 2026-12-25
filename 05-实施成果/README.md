@@ -9,7 +9,7 @@
 cd 05-实施成果
 npm run set-password -- "你的课堂口令"   # 校验强度后只把 scrypt 哈希写入 classflow.config.json
 npm start                                # 启动服务；默认端口 3000，占用时自动顺延
-npm test                                 # node --test "tests/*.test.mjs"，31 项测试
+npm test                                 # node --test "tests/*.test.mjs"，38 项测试
 ```
 
 首次启动若不存在 `classflow.config.json`，会自动由 `classflow.config.example.json` 复制生成。配置文件、`data/` 下的 SQLite 与快照均被仓库根目录 `.gitignore` 排除；仓库中只保留敏感字段为空的模板。
@@ -17,8 +17,8 @@ npm test                                 # node --test "tests/*.test.mjs"，31 �
 ## 页面入口
 
 - `GET /`（`index.html`）：入口页，两个标签——教师登录 / 学生进入课堂（支持 `?code=<课堂码>` 预填）。
-- `GET /teacher.html`：教师工作台，左侧 6 分区（课堂概览、名单与出勤、随堂互动、随机点名、数据归档、公平审计），顶部课堂码复制、同步状态胶囊、「结束课堂 / 重新开放」与立即刷新。
-- `GET /student.html`：学生端，底部 4 标签（互动、答题、点名、出勤），移动优先 375px 可用。
+- `GET /teacher.html`：教师工作台，左侧 7 分区（课堂概览、名单与出勤、随堂互动、AI 答疑、随机点名、数据归档、公平审计），顶部课堂码复制、同步状态胶囊、「结束课堂 / 重新开放」与立即刷新。
+- `GET /student.html`：学生端，底部 5 标签（互动、答题、点名、AI答疑、出勤），移动优先 375px 可用。
 - `GET /classflow-alive`：存活探测，固定返回 204。
 
 ## 模块地图
@@ -26,31 +26,33 @@ npm test                                 # node --test "tests/*.test.mjs"，31 �
 | 路径 | 职责 |
 | --- | --- |
 | `server/main.mjs` | 读取配置、建库、监听端口（占用顺延最多 6 次）、打印启动日志（不打印凭据） |
-| `server/app.mjs` | 31 个 `/api` 路由、Cookie 会话校验、静态资源托管（路径穿越拒绝）、统一异常处理 |
+| `server/app.mjs` | 34 个 `/api` 路由、Cookie 会话校验、静态资源托管（路径穿越拒绝）、统一异常处理 |
 | `server/auth.mjs` | scrypt 口令哈希 / 校验 / 强度检查、会话令牌、`LoginGuard` 登录限流（5 次/60 秒） |
-| `server/db.mjs` | SQLite 表结构（10 张表）与事务包装 |
+| `server/db.mjs` | SQLite 表结构（11 张表）与事务包装 |
+| `server/ai.mjs` | AI 答疑服务端代理：配置读取、`buildSystemPrompt`（只含课堂标题与进行中题目的题干/选项，不含答案与个人信息）、问题校验、按学生限频、上游异常到中文提示的映射、`ai_qa` 落库与教师/学生查询 |
 | `server/roster.mjs` | 名单解析（多分隔符、引号）、六类校验提示、预览与入库（`import_batches`） |
-| `server/cloud-gateway.mjs` | v1.0 兼容的 8 个云端方法 + `closeQuestion` / `getStudentState` / `getStats`；答案隔离与自动收题 |
+| `server/cloud-gateway.mjs` | v1.0 兼容的 8 个云端方法 + `closeQuestion` / `getStudentState` / `getStats`；答案隔离与自动收题；学生态返回 `ai:{enabled}` |
 | `server/stats.mjs` | 统计（选项人数占比、正确率、未作答、空态）与带 BOM 的 CSV |
 | `server/rollcall.mjs` | Mulberry32 可复核点名（`seed / pool / verify`）、最少被点优先、仅被点学生确认 |
 | `server/audit.mjs` | `audit_events` 记录与公平审计（秒答、同设备多学号、预警弹幕、偏难题；规则原文随结果返回） |
 | `server/archive.mjs` | 7 文件快照生成与脱敏、本地落盘、GitHub Git Data API 单提交推送、幂等 `unchanged` 与冲突重试（≤3 次） |
 | `server/http-util.mjs`、`router.mjs`、`util.mjs` | HTTP 响应与 Cookie、路由匹配、通用工具（`AppError`、`uid`、CSV 转义、数字打码等） |
 | `public/js/sync-core.mjs` | 游标去重合并与 `Poller` 状态机（退避、3 次失败降级、`wake()`、单定时器） |
-| `public/js/{index,teacher,student,api,ui-util}.mjs` | 三个页面的交互逻辑、请求封装与通用 UI 工具 |
-| `public/css/app.css` | 青绿主题样式、响应式断点（1020px / 860px）、移动端触控尺寸（40–46px） |
+| `public/js/{index,teacher,student,api,ui-util}.mjs` | 三个页面的交互逻辑、请求封装与通用 UI 工具（含学生 AI 答疑与教师 AI 答疑分区） |
+| `public/css/app.css` | 青绿主题样式、响应式断点（1020px / 860px）、移动端触控尺寸（40–46px）、AI 问答气泡样式 |
 | `tools/set-password.mjs` | 写入教师口令哈希 |
-| `tests/*.test.mjs` | 7 个测试文件 31 项测试；`helpers.mjs` 提供真实 HTTP 测试服务器与 Cookie Jar 客户端 |
+| `tests/*.test.mjs` | 8 个测试文件 38 项测试；`helpers.mjs` 提供真实 HTTP 测试服务器与 Cookie Jar 客户端 |
 
 ## 证据
 
-- `evidence/test-output.txt`：`npm test` 最近一次完整输出（`tests 31 / pass 31 / fail 0`）。
+- `evidence/test-output.txt`：`npm test` 最近一次完整输出（`tests 38 / pass 38 / fail 0`）。
 - `evidence/smoke-output.txt`：临时端口 3107、临时数据目录真实启动后的 14 步 `curl` 冒烟输出（页面、登录、建课、名单、加入、弹幕预警、发题、答案隔离、作答、重复 409、CSV、本地快照 7 文件、未配置推送 400、点名、审计）。
+- `evidence/ai-smoke-output.txt`：使用本机 DeepSeek 接口的真实 AI 答疑自检输出（登录、建课、名单、学生加入、`ai.enabled: true`、发题、学生提问 200 并返回中文回答、学生历史 1 条、教师列表可见该生、立即再问 429「提问太快，请稍候几秒再试」）。
 
 ## 数据与隐私
 
 - 运行数据：`data/kemai.sqlite`（含 `-wal` / `-shm`）；快照：`data/snapshots/<YYYY-MM-DD>_<课堂码>/<HHMMSS>/`，均为本机数据，不入库。
-- 公开归档快照：不导出姓名；学号假名（`stu_` + sha256 前 10 位）且明文学号仅末 2 位；长数字脱敏；进行中题目答案列留空；`manifest.json` 的 `privacy` 自描述 5 条规则。
-- 教师口令仅以 `scrypt$16384$8$1$salt$hash` 存在本机配置；GitHub Token 仅由服务端读取并用于 `api.github.com`；仓库被跟踪文件中不存在凭据（由 `tests/security.test.mjs` 断言）。
+- 公开归档快照：不导出姓名；学号假名（`stu_` + sha256 前 10 位）且明文学号仅末 2 位；长数字脱敏；进行中题目答案列留空；`manifest.json` 的 `privacy` 自描述 5 条规则；AI 问答（`ai_qa`）不进入快照，快照仍固定 7 个文件。
+- 教师口令仅以 `scrypt$16384$8$1$salt$hash` 存在本机配置；GitHub Token 仅由服务端读取并用于 `api.github.com`；`ai.apiKey` 仅由服务端读取并用于 `ai.baseUrl` 的请求头，提示词只发课堂标题、进行中题目的题干/选项与学生问题（不含答案、解析、姓名、学号、名单），密钥永不下发浏览器、不写日志；仓库被跟踪文件中不存在凭据（由 `tests/security.test.mjs` 与 `tests/ai.test.mjs` 断言）。
 
 详细设计、测试与交付说明见仓库根目录 `docs/` 与 `CHANGELOG.md`。

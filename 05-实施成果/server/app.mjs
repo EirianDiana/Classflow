@@ -26,6 +26,7 @@ import { createGateway, teacherQuestion } from "./cloud-gateway.mjs";
 import { buildAudit, recordEvent } from "./audit.mjs";
 import { confirmRollCall, createRollCall, getRound, verifyRollCall } from "./rollcall.mjs";
 import { exportLocalSnapshot, pushArchiveToGithub } from "./archive.mjs";
+import { aiSettings, askAi, countRoomAi, listRoomAi, listStudentAi } from "./ai.mjs";
 
 const TEACHER_COOKIE = "cf_teacher";
 const STUDENT_COOKIE = "cf_student";
@@ -107,6 +108,7 @@ export function createApp({
         warned: count("SELECT COUNT(*) AS n FROM messages WHERE classroom_id = ? AND warned = 1", roomId),
         questions: count("SELECT COUNT(*) AS n FROM questions WHERE classroom_id = ?", roomId),
         rollcalls: count("SELECT COUNT(*) AS n FROM call_rounds WHERE classroom_id = ?", roomId),
+        aiQuestions: countRoomAi(db, roomId),
       },
       latestQuestion: latestQ ? teacherQuestion(latestQ) : null,
       latestStats: latestQ ? computeStats(db, latestQ) : null,
@@ -368,6 +370,18 @@ export function createApp({
     sendJson(res, 200, result);
   });
 
+  /* ───────────── AI 答疑（教师查看） ───────────── */
+
+  router.get("/api/classrooms/:id/ai", async ({ req, res, params }) => {
+    teacherSession(req);
+    getRoom(params.id);
+    sendJson(res, 200, {
+      enabled: aiSettings(config).enabled,
+      total: countRoomAi(db, params.id),
+      items: listRoomAi(db, params.id, 50),
+    });
+  });
+
   /* ───────────── 随机点名 ───────────── */
 
   router.post("/api/classrooms/:id/rollcall", async ({ req, res, params }) => {
@@ -473,8 +487,8 @@ export function createApp({
       studentId: viewerStudentId,
     });
     const kinds = ["question_open", "question_close", "question_withdraw", "rollcall", "rollcall_confirm", "attendance_update"];
-    // 教师端额外同步“学生提交答案”事件，用于实时刷新统计；学生端不接收该事件
-    if (viewer === "teacher") kinds.push("answer_submit");
+    // 教师端额外同步“学生提交答案 / AI 提问”事件，用于实时刷新统计与答疑记录；学生端不接收这些事件
+    if (viewer === "teacher") kinds.push("answer_submit", "ai_ask");
     const placeholders = kinds.map(() => "?").join(",");
     const eventRows = db
       .prepare(
@@ -566,6 +580,29 @@ export function createApp({
     const s = studentSession(req);
     const round = confirmRollCall(db, s.classroom_id, Number(params.rid), s.student_id, now());
     sendJson(res, 200, { round });
+  });
+
+  router.get("/api/student/ai", async ({ req, res }) => {
+    const s = studentSession(req);
+    sendJson(res, 200, {
+      enabled: aiSettings(config).enabled,
+      items: listStudentAi(db, s.classroom_id, s.student_id, 20),
+    });
+  });
+
+  router.post("/api/student/ai", async ({ req, res }) => {
+    const s = studentSession(req);
+    const body = await readJson(req);
+    const qa = await askAi({
+      db,
+      config,
+      fetchImpl,
+      roomId: s.classroom_id,
+      studentId: s.student_id,
+      question: body.question,
+      now,
+    });
+    sendJson(res, 200, { qa });
   });
 
   /* ───────────── 统一请求处理 ───────────── */

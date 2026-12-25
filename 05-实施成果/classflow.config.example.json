@@ -11,6 +11,13 @@
     "branch": "main",
     "token": ""
   },
+  "ai": {
+    "baseUrl": "https://api.deepseek.com/v1",
+    "apiKey": "",
+    "model": "deepseek-chat",
+    "timeoutMs": 20000,
+    "rateLimitMs": 3000
+  },
   "cloud": {
     "provider": "local"
   },

@@ -1,0 +1,13 @@
+1 teacher login: 200
+2 create room: 200 code=X2CAME
+3 roster import: 200 成功 1 行 / 跳过 0 行
+4 student join: 200
+5 student state ai.enabled: true
+6 publish question: 200
+7 ask AI: 200
+   model=deepseek-flash latencyMs=1676 answerLen=398
+   answer=好的，主键和外键是关系数据库里最容易混淆的一对概念，可以从「作用」和「位置」两个角度区分： /  / **主键（Primary Key）** / - 作用：唯一标识表中的每一行记录，值不能重复、不能为空。 / - 位置：定义在「本表」上，一张表只能有一个主键（可以是单列或组合列）。 / - 例子：学生表里的「学号」——每个学生唯一对应一个学号。 /  / **外键（Foreign Key）** / - 作用：建立两张表之间的关联，保证引用完整性；它的值必须存在于被引用表的主键中（或为空）。 / - 位置：定义在「引用方」表上，一张表可以有多个外键。 / - 例子：成绩表里的「学号」列，引用学生
+   answerMentionsDirectChoice=false
+8 student history: 200 items=1 enabled=true
+9 teacher AI list: 200 total=1 firstStudent=戴欣阳
+10 immediate second ask (expect 429): 429 提问太快，请稍候几秒再试

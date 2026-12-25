@@ -31,6 +31,7 @@
       <button class="nav-item active" data-sec="overview" type="button">课堂概览</button>
       <button class="nav-item" data-sec="roster" type="button">名单与出勤</button>
       <button class="nav-item" data-sec="interact" type="button">随堂互动</button>
+      <button class="nav-item" data-sec="ai" type="button">AI 答疑</button>
       <button class="nav-item" data-sec="rollcall" type="button">随机点名</button>
       <button class="nav-item" data-sec="archive" type="button">数据归档</button>
       <button class="nav-item" data-sec="audit" type="button">公平审计</button>
@@ -96,6 +97,7 @@
                 <li><span class="step">2</span><span>到「随堂互动」发布一道题，学生作答后点击「收题」查看选项占比与正确率，可导出 CSV。</span></li>
                 <li><span class="step">3</span><span>到「随机点名」抽签，学生端确认在场后可点「复核抽签」验证结果可复算。</span></li>
                 <li><span class="step">4</span><span>到「数据归档」导出本地快照或推送到 GitHub；到「公平审计」查看秒答、同设备多学号等线索。</span></li>
+                <li><span class="step">5</span><span>学生在「AI 答疑」提问后，到「AI 答疑」查看问答记录，结合共性问题讲评。</span></li>
               </ul>
             </div>
             <div class="card">
@@ -185,6 +187,21 @@
               <div id="msgList" class="msg-list">
                 <div class="empty-box">暂无弹幕</div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI 答疑 -->
+        <section id="sec-ai" class="panel hidden">
+          <div class="card">
+            <div class="row-between">
+              <h3>AI 答疑记录 <small class="muted" id="aiCount"></small></h3>
+              <button id="btnAiRefresh" class="btn btn-ghost btn-sm" type="button">刷新记录</button>
+            </div>
+            <p class="hint">学生在学生端「AI 答疑」中提出的问题与 AI 回答（提示词只包含当前进行中题目的题干与选项，不含答案；AI 被要求不直接透露正确选项）。提问记录同步给教师用于讲评参考。AI 服务由 <span class="mono">classflow.config.json</span> 的 <span class="mono">ai.apiKey</span> 配置，密钥只在服务端使用，不会下发到浏览器。</p>
+            <div id="aiStatus" class="hint"></div>
+            <div id="aiList" class="stack" style="margin-top:10px">
+              <div class="empty-box">暂无 AI 提问</div>
             </div>
           </div>
         </section>

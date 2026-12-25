@@ -46,6 +46,24 @@
       </div>
     </section>
 
+    <section id="tab-ai" class="stu-section hidden">
+      <div class="card">
+        <div class="row-between">
+          <h3>AI 答疑</h3>
+          <span id="sAiBadge" class="badge badge-ok">加载中</span>
+        </div>
+        <p class="hint" id="sAiHint">遇到没听懂的知识点可以问 AI；AI 会给出思路提示，提问记录会同步给教师用于讲评。</p>
+        <div id="sAiList" class="ai-list">
+          <div class="empty-box">还没有提问，试试问一个知识点吧</div>
+        </div>
+        <form id="sAiForm" class="row-inline">
+          <input id="sAiInput" class="input" maxlength="300" required placeholder="输入你的问题（2–300 字）" style="flex:1;min-width:180px">
+          <button class="btn btn-primary" type="submit">问 AI</button>
+        </form>
+        <p class="hint">同一学生两次提问间隔需 ≥ 3 秒；AI 回答仅供学习参考，如有疑问请以教师讲评和教材为准。</p>
+      </div>
+    </section>
+
     <section id="tab-attend" class="stu-section hidden">
       <div class="card" id="sAttendArea">
         <div class="empty-box">加载中…</div>
@@ -57,6 +75,7 @@
     <button class="stu-tab active" data-tab="danmaku" type="button"><span class="dot"></span>互动</button>
     <button class="stu-tab" data-tab="answer" type="button"><span class="dot"></span>答题</button>
     <button class="stu-tab" data-tab="rollcall" type="button"><span class="dot"></span>点名</button>
+    <button class="stu-tab" data-tab="ai" type="button"><span class="dot"></span>AI答疑</button>
     <button class="stu-tab" data-tab="attend" type="button"><span class="dot"></span>出勤</button>
   </nav>
 </div>

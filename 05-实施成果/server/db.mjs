@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 
 /**
  * 课脉 ClassFlow 2.0 本地事实源（SQLite）。
- * 所有课堂数据（名单、出勤、弹幕、题目、答卷、点名、审计、归档作业）均落在此库。
+ * 所有课堂数据（名单、出勤、弹幕、题目、答卷、点名、AI 答疑、审计、归档作业）均落在此库。
  */
 export const SCHEMA_SQL = `
 PRAGMA foreign_keys = ON;
@@ -124,6 +124,19 @@ CREATE TABLE IF NOT EXISTS archive_jobs (
   created_at   INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_archive_room ON archive_jobs(classroom_id, id);
+
+CREATE TABLE IF NOT EXISTS ai_qa (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  classroom_id TEXT NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  student_id   TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  question     TEXT NOT NULL,
+  answer       TEXT NOT NULL,
+  model        TEXT NOT NULL DEFAULT '',
+  latency_ms   INTEGER NOT NULL DEFAULT 0,
+  created_at   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_qa_room ON ai_qa(classroom_id, id);
+CREATE INDEX IF NOT EXISTS idx_ai_qa_student ON ai_qa(student_id, created_at);
 `;
 
 /** 打开数据库并确保表结构存在；file 可为路径或 ':memory:' */

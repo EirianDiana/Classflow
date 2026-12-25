@@ -225,7 +225,7 @@ p { margin: 0; }
 .student-head .who { font-size: 13px; opacity: .88; }
 .student-head .code-chip { background: rgba(255, 255, 255, .14); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
 .student-content { flex: 1; padding: 16px 16px 84px; display: flex; flex-direction: column; gap: 14px; }
-.student-tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--line); padding: 6px 8px 10px; gap: 4px; z-index: 10; }
+.student-tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid var(--line); padding: 6px 8px 10px; gap: 4px; z-index: 10; }
 .stu-tab { border: 0; background: transparent; border-radius: 10px; min-height: 44px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; }
 .stu-tab .dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
 .stu-tab.active { background: var(--brand-soft); color: var(--brand-2); }
@@ -247,6 +247,18 @@ p { margin: 0; }
 .call-panel.called { border-color: #f5c26b; background: #fffbeb; }
 .call-panel .big { font-size: 22px; font-weight: 800; }
 .attend-status { font-size: 24px; font-weight: 800; color: var(--brand-2); }
+
+/* ── AI 答疑 ── */
+.badge-brand { background: var(--brand-soft); color: var(--brand-2); }
+.ai-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow: auto; margin: 10px 0 12px; }
+.ai-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.ai-item.pending { opacity: .85; }
+.ai-q, .ai-a { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.55; }
+.ai-q .badge, .ai-a .badge { flex: 0 0 auto; margin-top: 2px; }
+.ai-answer { white-space: pre-wrap; word-break: break-word; flex: 1; }
+.ai-thinking { color: var(--muted); }
+.ai-meta { font-size: 11px; color: var(--muted); }
+.ai-qa .ai-q, .ai-qa .ai-a { margin-top: 4px; }
 
 /* ── Toast ── */
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: #10332d; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 99; max-width: 90vw; }

@@ -12,6 +12,10 @@ let poller = null;
 let shownQuestionId = null;
 let shownAt = 0;
 let lastState = null;
+let aiHistory = [];
+let aiEnabled = null;
+let aiAsking = false;
+let aiPending = null;
 
 function setSyncPill(state, text) {
   const pill = $("sSyncPill");
@@ -34,6 +38,7 @@ async function refreshState() {
     renderAnswer(state);
     renderRollcall(state);
     renderAttend(state);
+    renderAiMeta(state);
   } catch (err) {
     if (err.status === 401) location.href = "/";
   }
@@ -251,15 +256,120 @@ $("sCallArea").addEventListener("click", async (e) => {
   }
 });
 
+/* ───────────── AI 答疑 ───────────── */
+
+function applyAiEnabled() {
+  const badge = $("sAiBadge");
+  const hint = $("sAiHint");
+  const input = $("sAiInput");
+  const btn = $("sAiForm").querySelector("button");
+  if (aiEnabled === false) {
+    badge.className = "badge badge-warn";
+    badge.textContent = "未配置";
+    hint.textContent = "教师尚未配置 AI 服务（ai.apiKey），暂时无法提问；已保存的历史问答仍可查看。";
+    input.disabled = true;
+    btn.disabled = true;
+    input.placeholder = "AI 服务未配置";
+  } else {
+    badge.className = "badge badge-ok";
+    badge.textContent = "可用";
+    hint.textContent = "遇到没听懂的知识点可以问 AI；AI 会给出思路提示，不会直接透露进行中随堂题的答案，提问记录会同步给教师用于讲评。";
+    input.disabled = false;
+    btn.disabled = aiAsking;
+    input.placeholder = "输入你的问题（2–300 字）";
+  }
+}
+
+function renderAiMeta(state) {
+  const enabledNow = !state.ai || state.ai.enabled !== false;
+  if (aiEnabled === null || enabledNow !== aiEnabled) {
+    aiEnabled = enabledNow;
+    applyAiEnabled();
+  }
+}
+
+function renderAiList() {
+  const box = $("sAiList");
+  const parts = [];
+  for (const qa of aiHistory) {
+    parts.push(`<div class="ai-item">
+      <div class="ai-q"><span class="badge badge-brand">问</span><span>${esc(qa.question)}</span></div>
+      <div class="ai-a"><span class="badge badge-ok">答</span><div class="ai-answer">${esc(qa.answer)}</div></div>
+      <span class="ai-meta">${esc(qa.model || "AI")} · ${clock(qa.createdAt)}</span>
+    </div>`);
+  }
+  if (aiPending) {
+    parts.push(`<div class="ai-item pending">
+      <div class="ai-q"><span class="badge badge-brand">问</span><span>${esc(aiPending)}</span></div>
+      <div class="ai-a"><span class="badge badge-ok">答</span><div class="ai-answer ai-thinking">AI 正在思考，请稍候…</div></div>
+    </div>`);
+  }
+  if (!parts.length) {
+    box.innerHTML = `<div class="empty-box">还没有提问，试试问一个知识点吧</div>`;
+    return;
+  }
+  box.innerHTML = parts.join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function loadAiHistory() {
+  try {
+    const data = await api("/api/student/ai");
+    aiHistory = (data.items || []).slice().reverse();
+    aiEnabled = data.enabled !== false;
+    renderAiList();
+    applyAiEnabled();
+  } catch (err) {
+    if (err.status === 401) location.href = "/";
+  }
+}
+
+$("sAiForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (aiAsking) return;
+  const input = $("sAiInput");
+  const question = input.value.trim();
+  if (question.length < 2) {
+    toast("问题至少 2 个字", "error");
+    return;
+  }
+  if (aiEnabled === false) {
+    toast("教师尚未配置 AI 服务，暂时无法提问", "error");
+    return;
+  }
+  const btn = $("sAiForm").querySelector("button");
+  aiAsking = true;
+  aiPending = question;
+  btn.disabled = true;
+  btn.textContent = "思考中…";
+  renderAiList();
+  try {
+    const res = await api("/api/student/ai", { method: "POST", body: { question } });
+    aiPending = null;
+    input.value = "";
+    aiHistory.push(res.qa);
+    renderAiList();
+  } catch (err) {
+    aiPending = null;
+    renderAiList();
+    toast(err.message, "error");
+  } finally {
+    aiAsking = false;
+    btn.disabled = false;
+    btn.textContent = "问 AI";
+  }
+});
+
 /* ───────────── 标签切换 ───────────── */
 
 document.querySelectorAll(".stu-tab").forEach((tab) => {
   tab.addEventListener("click", () => {
     document.querySelectorAll(".stu-tab").forEach((t) => t.classList.toggle("active", t === tab));
     const name = tab.dataset.tab;
-    ["danmaku", "answer", "rollcall", "attend"].forEach((t) => {
+    ["danmaku", "answer", "rollcall", "attend", "ai"].forEach((t) => {
       $(`tab-${t}`).classList.toggle("hidden", t !== name);
     });
+    if (name === "ai") loadAiHistory();
   });
 });
 
@@ -314,6 +424,7 @@ async function init() {
     bootTries = 0;
     ensurePoller();
     await refreshState();
+    loadAiHistory();
   } catch (err) {
     if (err && err.status === 401) {
       location.href = "/";

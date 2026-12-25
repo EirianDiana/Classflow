@@ -1,6 +1,7 @@
 import { AppError, uid } from "./util.mjs";
 import { recordEvent } from "./audit.mjs";
 import { computeStats } from "./stats.mjs";
+import { aiSettings } from "./ai.mjs";
 
 /**
  * CloudGateway：保留 v1.0 的 8 个云端互动方法签名，默认由本地适配器落到 SQLite。
@@ -265,6 +266,7 @@ export function createGateway({ db, config = {}, now = () => Date.now() }) {
         activeQuestion,
         lastClosed,
         rollcall: call,
+        ai: { enabled: aiSettings(config).enabled },
         serverTime: now(),
       };
     },

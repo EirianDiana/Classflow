@@ -48,6 +48,10 @@ async function onSyncData(data) {
       loadRoster().catch(() => {});
       loadOverview().catch(() => {});
     }
+    if (kinds.has("ai_ask")) {
+      loadOverview().catch(() => {});
+      if (!$("sec-ai").classList.contains("hidden")) loadAi().catch(() => {});
+    }
   }
 }
 
@@ -372,11 +376,38 @@ async function loadAudit() {
     </div>`;
 }
 
+/* ───────────── AI 答疑 ───────────── */
+
+async function loadAi() {
+  if (!room) return;
+  const data = await api(`/api/classrooms/${room.id}/ai`);
+  const status = $("aiStatus");
+  status.innerHTML = data.enabled
+    ? ""
+    : `<span class="badge badge-warn">未配置 AI 服务</span> 请在 <span class="mono">classflow.config.json</span> 的 <span class="mono">ai.apiKey</span> 填写密钥并重启服务；当前仅展示历史记录。`;
+  $("aiCount").textContent = data.items.length ? `共 ${data.total} 条，显示最近 ${data.items.length} 条` : "";
+  const list = $("aiList");
+  if (!data.items.length) {
+    list.innerHTML = `<div class="empty-box">暂无 AI 提问</div>`;
+    return;
+  }
+  list.innerHTML = data.items
+    .map(
+      (x) => `<div class="list-row ai-qa">
+        <div class="row-between"><b>${esc(x.studentName)} <span class="muted">${esc(x.studentNo)}</span></b><span class="muted">${dateClock(x.createdAt)}</span></div>
+        <div class="ai-q"><span class="badge badge-brand">问</span><span>${esc(x.question)}</span></div>
+        <div class="ai-a"><span class="badge badge-ok">答</span><div class="ai-answer">${esc(x.answer)}</div></div>
+        <span class="sub">${esc(x.model || "AI")} · 耗时 ${x.latencyMs} ms</span>
+      </div>`
+    )
+    .join("");
+}
+
 /* ───────────── 导航与房间选择 ───────────── */
 
 function setSection(sec) {
   document.querySelectorAll("#sideNav .nav-item").forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
-  ["overview", "roster", "interact", "rollcall", "archive", "audit"].forEach((s) => {
+  ["overview", "roster", "interact", "ai", "rollcall", "archive", "audit"].forEach((s) => {
     $(`sec-${s}`).classList.toggle("hidden", s !== sec);
   });
   if (sec === "roster") loadRoster().catch(() => {});
@@ -384,6 +415,7 @@ function setSection(sec) {
     loadOverview().catch(() => {});
     loadMessagesFull().catch(() => {});
   }
+  if (sec === "ai") loadAi().catch((e) => toast(e.message, "error"));
   if (sec === "rollcall") {
     loadRollcalls().catch(() => {});
     loadOverview().catch(() => {});
@@ -708,6 +740,7 @@ $("btnArchivePush").addEventListener("click", async () => {
 });
 
 $("btnAuditRefresh").addEventListener("click", () => loadAudit().catch((e) => toast(e.message, "error")));
+$("btnAiRefresh").addEventListener("click", () => loadAi().catch((e) => toast(e.message, "error")));
 
 /* ───────────── 启动 ───────────── */
 
