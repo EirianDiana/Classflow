@@ -2,6 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { createApp } from "./app.mjs";
 import { openDb } from "./db.mjs";
 
@@ -80,6 +81,22 @@ async function main() {
   console.log(
     `教师口令   ${config.teacher?.passwordHash ? "已配置（scrypt 哈希）" : "未配置：运行 npm run set-password -- <口令> 后重启"}`
   );
+  if (process.env.OPEN_BROWSER === "1") openBrowser(`http://127.0.0.1:${port}/`);
+}
+
+/** 双击 Start.cmd 时自动打开教师工作台（仅 Windows 生效，失败不影响服务） */
+function openBrowser(url) {
+  try {
+    if (process.platform === "win32") {
+      spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+    } else if (process.platform === "darwin") {
+      spawn("open", [url], { detached: true, stdio: "ignore" }).unref();
+    } else {
+      spawn("xdg-open", [url], { detached: true, stdio: "ignore" }).unref();
+    }
+  } catch {
+    /* 打不开浏览器时，教师手动访问控制台打印的地址即可 */
+  }
 }
 
 main().catch((e) => {

@@ -24,6 +24,8 @@
 
 ## 快速开始
 
+**Windows 一键启动（课堂现场推荐）**：双击 `05-实施成果\Start.cmd`。首次运行会提示设置教师口令（至少 8 位），随后自动打开教师工作台；窗口不要关闭。本机已放置便携版 `05-实施成果\runtime\node.exe`（v24.24.0，已被 `.gitignore` 排除，不随仓库提交）。
+
 ```bash
 cd 05-实施成果
 npm run set-password -- "你的课堂口令"   # 至少 8 位；只写入 scrypt 哈希
@@ -33,6 +35,7 @@ npm test                                 # 31 项自动化测试
 
 - 运行环境：Node.js ≥ 22.5（开发与验证使用 v24.24.0），零第三方依赖，无需 `npm install`。
 - 教师工作台：`http://127.0.0.1:<端口>/`；学生端：`http://<教师电脑局域网 IP>:<端口>/`（用 6 位课堂码 + 学号 + 姓名进入）。
+- 教师端上课顺序：口令登录 → 新建课堂 → 复制课堂入口链接/课堂码 → 教师端「名单与出勤」导入名单并标出勤 → 学生扫码/输码进入 → 「随堂互动」发题/收题/统计/看弹幕 → 「随机点名」→ 「数据归档」导出快照（可选推送 GitHub）→ 「公平审计」。
 - 归档到 GitHub（可选）：编辑 `05-实施成果/classflow.config.json` 的 `archive.repo` / `archive.branch` / `archive.token`（本机配置已被 `.gitignore` 排除，仓库只留字段为空的 `classflow.config.example.json`）。
 
 ## 目录结构
@@ -45,12 +48,15 @@ isad-classflow-2548403007/
 ├─ docs/                        D1–D4、D6–D8 文档
 ├─ 08-AI交互过程证明/           D8 原始对话导出 / 截图附件目录（待本人导出后放入）
 └─ 05-实施成果/
+   ├─ Start.cmd                 Windows 一键启动（生成配置、设置口令、打开浏览器）
+   ├─ runtime/node.exe          本机便携 Node 运行时（v24.24.0，不入库）
    ├─ README.md                 运行与模块说明
    ├─ package.json              start / set-password / test 脚本（零依赖）
    ├─ classflow.config.example.json  配置模板（敏感字段为空）
    ├─ server/                   13 个服务端 ESM 模块
    ├─ public/                   入口页 / 教师工作台 / 学生端 + CSS + 6 个前端 ESM
    ├─ tools/set-password.mjs    写入教师口令 scrypt 哈希
+   ├─ tools/launch.mjs          一键启动引导（首次设置口令后启动服务）
    ├─ tests/                    7 个测试文件 + helpers（31 项测试）
    ├─ evidence/                 test-output.txt、smoke-output.txt
    └─ data/                     .gitkeep（运行数据与快照不入库）

@@ -1,5 +1,6 @@
 # 依赖与运行时
 node_modules/
+05-实施成果/runtime/
 
 # 本机凭据配置（严禁提交）
 classflow.config.json
