@@ -1,0 +1,40 @@
+== 1. teacher login
+{"role":"teacher"}
+== 2. create classroom
+{"classroom":{"id":"room_d3929ec0bef84a8f","title":"冒烟测试课堂","code":"5MV64J","status":"open","createdAt":1798190748517}}
+roomId=room_d3929ec0bef84a8f code=5MV64J
+== 3. import roster with one bad row
+{"accepted":[{"line":2,"studentNo":"20260001","name":"冒烟甲","major":"信息管理与信息系统","defaulted":false},{"line":3,"studentNo":"20260002","name":"冒烟乙","major":"档案学","defaulted":false},{"line":5,"studentNo":"20260099","name":"冒烟丙","major":"未填写","defaulted":true}],"skipped":[{"line":4,"raw":"20260003,,档案学","code":"BAD_NAME","message":"第 4 行：姓名为空，已跳过"}],"warnings":[{"line":5,"raw":"20260099,冒烟丙","code":"DEFAULT_MAJOR","message":"第 5 行：专业为空，已标记为「未填写」"}],"summary":{"total":4,"ok":3,"skipped"
+== 4. student join
+{"classroom":{"id":"room_d3929ec0bef84a8f","code":"5MV64J","title":"冒烟测试课堂"},"me":{"id":"stu_b01dde4f1595e1d5","studentNo":"20260001","name":"冒烟甲","major":"信息管理与信息系统"}}
+== 5. student sends danmaku
+{"id":1,"warned":true,"warnReason":"命中敏感词「加微信」","createdAt":1798190749180}
+== 5b. student sync view (masked senderNo + mine)
+{"serverTime":1798190749308,"viewer":"student","messages":[{"id":1,"content":"加微信领答案 13800138000","hidden":false,"warned":true,"warnReason":"命中敏感词「加微信」","createdAt":1798190749180,"senderName":"冒烟甲","senderNo":"******01","mine":true}],"events":[],"cursor":{"msgId":1,"eventId":2}}
+== 6. teacher publishes question
+{"question":{"id":"q_b0c23c0380065519","classroomId":"room_d3929ec0bef84a8f","stem":"HTTP 默认端口是?","options":[{"key":"A","text":"80"},{"key":"B","text":"443"}],"answerKey":"A","explain":"HTTP 默认 80","status":"open","createdAt":1798190749441,"closedAt":null}}
+
+== 7. student state (no answerKey)
+{"classroom":{"id":"room_d3929ec0bef84a8f","code":"5MV64J","title":"冒烟测试课堂","status":"open"},"me":{"id":"stu_b01dde4f1595e1d5","studentNo":"20260001","name":"冒烟甲","major":"信息管理与信息系统","attendance":"正常","note":""},"activeQuestion":{"id":"q_b0c23c0380065519","stem":"HTTP 默认端口是?","options":[{"key":"A","text":"80"},{"key":"B","text":"443"}],"status":"open","createdAt":1798190749441,"closedAt":null,"myChoice":null,"answeredAt":null},"lastClosed":null,"
+== 8. student answers
+{"ok":true,"questionId":"q_b0c23c0380065519","choice":"A"}
+== 9. duplicate answer should be 409
+HTTP 409
+== 10. close then stats csv
+﻿题目,HTTP 默认端口是?
+题目编号,q_b0c23c0380065519
+状态,已收题
+总作答,1
+正确人数,1
+正确率,100%
+
+选项,内容,人数,占比,是否正确
+== 11. local snapshot export
+{"jobId":1,"dirName":"2026-12-25_5MV64J/172550","absDir":"E:\\.workbuddy\\2026-12-21-15-42-01\\isad-classflow-2548403007\\05-实施成果\\data-smoke\\snapshots\\2026-12-25_5MV64J\\172550","digest":"c83abad54dbc3f68041741b2620a840acce9e58543ed50b0e3bbc4a1f61d7758","filesCount":7,"files":["answers.csv","manifest.json","messages.csv","questions.csv","rollcalls.csv","roster.csv","summary.csv"],"manifest":{"schema":"kemai-classroom-archive/1.0","classroom":{"code":"5MV64J","title":"冒烟测试课�
+== 12. push without repo config should be 400
+{"error":"未配置 GitHub 归档仓库或 Token：请在 classflow.config.json 填写 archive.repo 与 archive.token"}
+HTTP 400
+== 13. rollcall
+{"round":{"id":1,"classroomId":"room_d3929ec0bef84a8f","seed":"181a0e16a15b","pool":["20260001","20260002","20260099"],"pickedStudentId":"stu_fa0a5ff8948b2218","pickedNo":"20260099","pickedName":"冒烟丙","verify":"6cd1f8f8eacfd6e11ad60ce26819a23e86bc935a4da486cd2942bb3a03d1feba","confirmed":false,"createdAt":1798190750633,"confirmedAt":null},"verify":{"roundId":1,"pass":true,"algorithm":"Mulberry32(sha256(seed) 前 4 字节) → floor(r × 候选池长度)","seed":"181a0e16a15b","poolSize":3,
+== 14. audit
+{"generatedAt":1798190750742,"rules":["秒答线索：作答用时小于 1500 毫秒记为秒答，仅提示教师复核，不自动判罚。","同设备线索：多个学号使用同一浏览器设备指纹时列出，仅作课堂观察线索。","预警弹幕：命中敏感词库的弹幕被标记并向教师提示，教师可隐藏。","偏难题目：已收题且作答人数 ≥ 2、正确率低于 40% 的题目列出，供讲评参考。","抽签可复核：每轮点名保存 seed、候选�
