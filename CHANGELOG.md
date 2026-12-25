@@ -99,3 +99,10 @@
 - **字段**：见 `docs/04-详细设计.md` §2.3 字段口径表。
 - **提交频率**：教师手动触发，建议每堂课结束推送一次；课中可只导出本地快照。相同 `digest` 不重复提交；提交信息格式 `chore(archive): 课堂快照 <课堂码> <HHMMSS>`。
 - **隐私处理**：不导出姓名；学号假名化（`stu_` + sha256 前 10 位）且明文学号仅保留末 2 位；备注 / 弹幕长数字脱敏并截断；进行中题目答案列留空；`manifest.privacy` 自描述规则。
+
+## [fix(student)] 学生端弱网/初始化失败时发弹幕报空指针（现场问题 DEF-06）
+
+- **改动文件**：`05-实施成果/public/js/student.mjs`（`init()`、`ensurePoller()`、弹幕提交回调、`#sSyncPill` 点击与 `visibilitychange` / `pageshow` 处理）、`05-实施成果/tests/api.test.mjs`（弹幕发送接口返回 `id / createdAt / warnReason` 字段断言）、`docs/06-测试报告.md`（缺陷表新增 DEF-06）
+- **改动原因**：手机端（微信内置浏览器）打开学生端时，首屏 `GET /api/auth/me` 偶发失败会让 `init()` 中断且不再重试，`poller` 一直为 `null`、状态胶囊停在「连接中」；此时点发送弹幕会先 POST 成功再在 `poller.wake()` 抛 `Cannot read properties of null (reading 'wake')`，用户看到红色报错且看不到自己的弹幕。另外手机切后台再回来时原实现没有补拉机制。
+- **验证命令**：`node --check public/js/student.mjs`；`node --test "tests/*.test.mjs"`；无头 Chrome 对临时端口 3110 的复现脚本（先拦截 `*api/auth/me*` 模拟首屏失败 → 发送弹幕 → 解除拦截点击状态胶囊 → 再发一条）
+- **结果**：31 项测试全部通过；复现脚本输出：拦截期间「未连接 · 点此重试」，发送弹幕立即本地回显「我 · 弱网下发的弹幕」且无异常；解除拦截点击胶囊后恢复「已连接」，后续弹幕正常出现。正常路径复测「已连接」、发送后立刻显示弹幕、无控制台异常。

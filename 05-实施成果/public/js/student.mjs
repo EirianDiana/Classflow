@@ -108,8 +108,25 @@ $("sMsgForm").addEventListener("submit", async (e) => {
   try {
     const res = await api("/api/student/messages", { method: "POST", body: { content } });
     input.value = "";
+    // 本地回显：不依赖轮询是否已启动/已降级，发送成功立即显示自己的弹幕；服务端后续返回同 id 会被游标去重
+    const own = {
+      id: res.id,
+      content,
+      senderName: me ? me.name : "",
+      senderNo: me ? me.studentNo : "",
+      mine: true,
+      hidden: false,
+      warned: !!res.warned,
+      warnReason: res.warnReason || "",
+      createdAt: res.createdAt,
+    };
+    const added = mergeMessages(msgState, [own]);
+    if (added.length) renderMessages();
+    cursor.msgId = Math.max(cursor.msgId, res.id);
     if (res.warned) toast(`已发送，但命中敏感词已被标记：${res.warnReason}`, "error");
-    poller.wake();
+    // 轮询尚未建立（首屏初始化慢或曾失败）时由 ensurePoller 补建，避免轮询对象为空时报错
+    if (classroom) ensurePoller();
+    if (poller) poller.wake();
   } catch (err) {
     toast(err.message, "error");
   } finally {
@@ -247,20 +264,33 @@ document.querySelectorAll(".stu-tab").forEach((tab) => {
 });
 
 $("sSyncPill").addEventListener("click", () => {
+  if (!classroom) {
+    // 首屏初始化失败时，点击状态胶囊可重新初始化并建立轮询
+    init();
+    return;
+  }
+  ensurePoller();
   if (poller) poller.wake();
   refreshState();
 });
 
+// 手机切回前台 / 从后台恢复时立即补拉一次，避免定时器被系统挂起后长时间不同步
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && poller) poller.wake();
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted && classroom) {
+    if (poller) poller.wake();
+    refreshState();
+  }
+});
+
 /* ───────────── 启动 ───────────── */
 
-async function init() {
-  const who = await api("/api/auth/me");
-  if (who.role !== "student" || !who.classroom) {
-    location.href = "/";
-    return;
-  }
-  me = who.me;
-  classroom = who.classroom;
+let bootTries = 0;
+
+function ensurePoller() {
+  if (poller || !classroom) return poller;
   poller = new Poller({
     pull: () => api(`/api/classrooms/${classroom.id}/sync?afterMsg=${cursor.msgId}&afterEvent=${cursor.eventId}`),
     onData,
@@ -269,10 +299,33 @@ async function init() {
     maxFailures: 3,
   });
   poller.start();
-  await refreshState();
+  return poller;
 }
 
-init().catch((err) => {
-  if (err && err.status === 401) location.href = "/";
-  else toast(err.message || "初始化失败", "error");
-});
+async function init() {
+  try {
+    const who = await api("/api/auth/me");
+    if (who.role !== "student" || !who.classroom) {
+      location.href = "/";
+      return;
+    }
+    me = who.me;
+    classroom = who.classroom;
+    bootTries = 0;
+    ensurePoller();
+    await refreshState();
+  } catch (err) {
+    if (err && err.status === 401) {
+      location.href = "/";
+      return;
+    }
+    // 首次加载偶发失败（弱网、WebView 刚切前台等）：给出明确状态并自动重试，不再停留在“连接中”
+    setSyncPill("degraded", "未连接 · 点此重试");
+    const text = (err && err.message) || "初始化失败";
+    toast(`${text}，正在重试…`, "error");
+    bootTries += 1;
+    if (bootTries <= 5) setTimeout(() => { if (!poller) init(); }, 3000);
+  }
+}
+
+init();

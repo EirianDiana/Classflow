@@ -64,7 +64,7 @@ isad-classflow-2548403007/
 
 ## 完成情况与待本人完成事项
 
-- 已完成并验证：31 项自动化测试全部通过（`05-实施成果/evidence/test-output.txt`）；真实启动冒烟 14 步通过（`05-实施成果/evidence/smoke-output.txt`）；28 个 ESM 文件 `node --check` 全部通过；D1–D7 文档与 D8 证明文档已完成。
+- 已完成并验证：31 项自动化测试全部通过（`05-实施成果/evidence/test-output.txt`）；真实启动冒烟 14 步通过（`05-实施成果/evidence/smoke-output.txt`）；29 个 ESM 文件 `node --check` 全部通过；D1–D7 文档与 D8 证明文档已完成。
 - **须由本人完成、当前留空未编造**：
   1. 在 GitHub 创建公开仓库并推送本目录的 `main` 分支（建议仓库名 `isad-classflow-2548403007`）；
   2. 从真实对话客户端导出 AI 原始交互记录 / 截图，按 `docs/08-AI交互过程证明.md` §2 的编号放入 `08-AI交互过程证明/` 并更新附件状态；

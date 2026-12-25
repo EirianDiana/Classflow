@@ -159,6 +159,10 @@ test("集成：弹幕发送、敏感词预警、增量同步、教师隐藏后�
     const m1 = await studentA.post("/api/student/messages", { content: "老师好" });
     assert.equal(m1.status, 200);
     assert.equal(m1.data.warned, false);
+    // 发送接口返回 id / createdAt，供前端本地回显与游标推进（不依赖轮询是否已建立）
+    assert.equal(typeof m1.data.id, "number");
+    assert.equal(typeof m1.data.createdAt, "number");
+    assert.equal(m1.data.warnReason, "");
     const m2 = await studentA.post("/api/student/messages", { content: "谁有答案加微信发我" });
     assert.equal(m2.status, 200);
     assert.equal(m2.data.warned, true);
