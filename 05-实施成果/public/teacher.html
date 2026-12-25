@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课脉 ClassFlow · 教师工作台</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="teacher-body">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <span class="brand-dot">课</span>
+      <div>
+        <strong>课脉</strong>
+        <small>CLASSFLOW 2.0</small>
+      </div>
+    </div>
+
+    <div class="room-picker">
+      <label for="roomSelect">当前课堂</label>
+      <select id="roomSelect" class="side-select"></select>
+      <button id="btnNewRoomToggle" class="btn btn-soft btn-block btn-sm" type="button">＋ 新建课堂</button>
+      <form id="newRoomForm" class="new-room hidden">
+        <input id="newRoomTitle" class="input input-sm" maxlength="60" required placeholder="课堂名称，如 信息系统 第 3 章">
+        <button class="btn btn-primary btn-sm" type="submit">创建并进入</button>
+      </form>
+    </div>
+
+    <nav class="side-nav" id="sideNav">
+      <button class="nav-item active" data-sec="overview" type="button">课堂概览</button>
+      <button class="nav-item" data-sec="roster" type="button">名单与出勤</button>
+      <button class="nav-item" data-sec="interact" type="button">随堂互动</button>
+      <button class="nav-item" data-sec="rollcall" type="button">随机点名</button>
+      <button class="nav-item" data-sec="archive" type="button">数据归档</button>
+      <button class="nav-item" data-sec="audit" type="button">公平审计</button>
+    </nav>
+
+    <div class="side-foot">
+      <button id="btnLogout" class="btn btn-ghost btn-block btn-sm" type="button">退出登录</button>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="roomTitle">尚未选择课堂</h1>
+        <button id="btnCopyJoin" class="chip-btn hidden" type="button" title="复制学生入口链接">课堂码 <b id="roomCode">------</b></button>
+      </div>
+      <div class="topbar-right">
+        <span id="syncPill" class="pill pill-idle">同步待命</span>
+        <button id="btnToggleRoom" class="btn btn-ghost btn-sm hidden" type="button" title="结束后学生不能再加入，已有学生会话仍可查看">结束课堂</button>
+        <button id="btnRefresh" class="btn btn-ghost btn-sm" type="button">立即刷新</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="emptyState" class="panel">
+        <div class="card">
+          <h3>先建一个课堂</h3>
+          <p class="hint">在左侧「当前课堂」旁点击「＋ 新建课堂」，创建后系统会生成 6 位课堂码，学生用课堂码 + 学号 + 姓名进入。</p>
+        </div>
+      </section>
+
+      <div id="content" class="hidden">
+        <!-- 课堂概览 -->
+        <section id="sec-overview" class="panel">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">在册学生</div>
+              <div class="stat-value" id="ovStudents">0</div>
+              <div class="stat-sub">来自名单导入</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">在勤人数</div>
+              <div class="stat-value" id="ovPresent">0</div>
+              <div class="stat-sub">出勤状态为正常 / 迟到</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">弹幕（未隐藏）</div>
+              <div class="stat-value" id="ovMessages">0</div>
+              <div class="stat-sub" id="ovWarned">含预警 0 条</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">当前题正确率</div>
+              <div class="stat-value" id="ovCorrect">—</div>
+              <div class="stat-sub" id="ovAnswered">暂无作答</div>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="card">
+              <h3>课堂流程提示</h3>
+              <ul class="guide-list">
+                <li><span class="step">1</span><span>到「名单与出勤」导入名单，校验通过后确认导入；学生用课堂码进入。</span></li>
+                <li><span class="step">2</span><span>到「随堂互动」发布一道题，学生作答后点击「收题」查看选项占比与正确率，可导出 CSV。</span></li>
+                <li><span class="step">3</span><span>到「随机点名」抽签，学生端确认在场后可点「复核抽签」验证结果可复算。</span></li>
+                <li><span class="step">4</span><span>到「数据归档」导出本地快照或推送到 GitHub；到「公平审计」查看秒答、同设备多学号等线索。</span></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>最近动态</h3>
+              <div id="ovCurrent" class="empty-box">暂无题目</div>
+              <div id="ovArchive" class="empty-box">暂无归档记录</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 名单与出勤 -->
+        <section id="sec-roster" class="panel hidden">
+          <div class="split split-wide">
+            <div class="card">
+              <h3>导入名单</h3>
+              <p class="hint">每行「学号,姓名,专业」，支持英文逗号、中文逗号、制表符或 Excel 直接复制。系统自动校验：<b>重复学号</b>（文件内或已入库）、<b>学号格式</b>（8–12 位数字）、<b>专业为空</b>（填「未填写」并标注）。</p>
+              <div class="row-inline">
+                <label class="btn btn-ghost btn-sm" for="rosterFile">选择 CSV / TXT 文件</label>
+                <input id="rosterFile" type="file" accept=".csv,.txt,.tsv" hidden>
+                <span id="rosterFileName" class="hint"></span>
+              </div>
+              <textarea id="rosterText" class="textarea" rows="8" placeholder="20260001,模拟甲,信息管理与信息系统&#10;20260002,模拟乙,档案学&#10;20260003,模拟丙"></textarea>
+              <div class="row-inline">
+                <button id="btnRosterPreview" class="btn btn-ghost" type="button">校验并预览</button>
+                <button id="btnRosterImport" class="btn btn-primary" type="button">确认导入</button>
+              </div>
+              <div id="rosterResult" class="roster-result"></div>
+            </div>
+
+            <div class="card">
+              <h3>名单与出勤 <small class="muted" id="rosterCount"></small></h3>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>学号</th><th>姓名</th><th>专业</th><th>出勤</th><th>备注</th><th></th></tr>
+                  </thead>
+                  <tbody id="rosterBody">
+                    <tr><td colspan="6" class="muted">暂无学生，请先导入名单</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 随堂互动 -->
+        <section id="sec-interact" class="panel hidden">
+          <div class="split split-wide">
+            <div class="stack">
+              <div class="card">
+                <h3>发布随堂题</h3>
+                <form id="qForm" class="stack">
+                  <label class="field">
+                    <span>题干</span>
+                    <input id="qStem" class="input" maxlength="300" required placeholder="如：HTTP 状态码 409 最可能表示什么？">
+                  </label>
+                  <div class="row-2">
+                    <label class="field"><span>选项 A</span><input id="qA" class="input" maxlength="120" required placeholder="选项内容"></label>
+                    <label class="field"><span>选项 B</span><input id="qB" class="input" maxlength="120" required placeholder="选项内容"></label>
+                  </div>
+                  <div class="row-2">
+                    <label class="field"><span>选项 C（可选）</span><input id="qC" class="input" maxlength="120"></label>
+                    <label class="field"><span>选项 D（可选）</span><input id="qD" class="input" maxlength="120"></label>
+                  </div>
+                  <div class="row-2">
+                    <label class="field">
+                      <span>正确答案</span>
+                      <select id="qAnswer" class="input"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                    </label>
+                    <label class="field"><span>解析（可选，收题后学生可见）</span><input id="qExplain" class="input" maxlength="300"></label>
+                  </div>
+                  <div class="row-inline">
+                    <button class="btn btn-primary" type="submit">发布题目</button>
+                    <span class="hint">同一时间只展示最新进行中的题目；收题前学生端看不到答案。</span>
+                  </div>
+                </form>
+              </div>
+              <div class="card" id="questionCard">
+                <h3>当前题目与统计</h3>
+                <div class="empty-box">尚未发布题目</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>弹幕流 <small class="muted" id="msgCount"></small></h3>
+              <p class="hint">每 1.5 秒增量同步；命中敏感词会标黄提示，教师可隐藏 / 恢复。</p>
+              <div id="msgList" class="msg-list">
+                <div class="empty-box">暂无弹幕</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 随机点名 -->
+        <section id="sec-rollcall" class="panel hidden">
+          <div class="split">
+            <div class="card">
+              <h3>随机点名</h3>
+              <p class="hint">候选池为出勤状态「正常 / 迟到」且历史被点次数最少的学生；每轮保存 seed 与候选池，可点「复核抽签」逐项复算。</p>
+              <div class="row-inline">
+                <button id="btnRoll" class="btn btn-primary" type="button">开始抽签</button>
+              </div>
+              <div id="rollResult" class="roll-result"></div>
+            </div>
+            <div class="card">
+              <h3>点名历史 <small class="muted">（最近 20 轮）</small></h3>
+              <div id="rollHistory" class="stack">
+                <div class="empty-box">暂无点名记录</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 数据归档 -->
+        <section id="sec-archive" class="panel hidden">
+          <div class="card">
+            <h3>过程数据快照</h3>
+            <p class="hint">本地快照写入 <span class="mono">data/snapshots/&lt;日期&gt;_&lt;课堂码&gt;/&lt;时分秒&gt;/</span>，包含 roster / messages / questions / answers / rollcalls / summary 六张 CSV 与 manifest.json。配置 <span class="mono">archive.repo</span> 与 <span class="mono">archive.token</span> 后可一键推送到 GitHub：学生学号假名化、姓名不导出、弹幕长数字脱敏、进行中题目不公开答案；内容未变化时不重复提交，分支冲突自动重取并重试。</p>
+            <div class="row-inline">
+              <button id="btnArchiveExport" class="btn btn-ghost" type="button">导出本地快照</button>
+              <button id="btnArchivePush" class="btn btn-primary" type="button">推送到 GitHub</button>
+            </div>
+            <div id="archiveResult" class="archive-result"></div>
+          </div>
+          <div class="card">
+            <h3>归档记录</h3>
+            <div id="archiveJobs" class="stack">
+              <div class="empty-box">暂无归档记录</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 公平审计 -->
+        <section id="sec-audit" class="panel hidden">
+          <div class="card">
+            <div class="row-between">
+              <h3>公平性审计 · 规则与异常线索</h3>
+              <button id="btnAuditRefresh" class="btn btn-ghost btn-sm" type="button">刷新审计</button>
+            </div>
+            <div id="auditContent">
+              <div class="empty-box">加载中…</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<script type="module" src="/js/teacher.mjs"></script>
+</body>
+</html>

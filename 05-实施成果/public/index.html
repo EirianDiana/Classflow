@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课脉 ClassFlow · 课堂入口</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="auth-body">
+<main class="auth-shell">
+  <section class="auth-brand">
+    <div class="brand-mark">课</div>
+    <h1>课脉 <span>CLASSFLOW 2.0</span></h1>
+    <p class="tagline">过程化课堂数据入仓 · 公平考核 · 教师工作台与学生端一体化</p>
+    <ul class="brand-points">
+      <li><b>名单导入</b>重复学号、非法学号、专业缺省一次校验清楚</li>
+      <li><b>过程留痕</b>名单、考勤、弹幕、题目、答卷按次快照归档 GitHub</li>
+      <li><b>公平可查</b>抽签可复核、重复作答被拦截、异常只作线索</li>
+    </ul>
+    <p class="brand-foot">苏州大学《信息系统分析与设计》期末上机 · 2548403007戴欣阳</p>
+  </section>
+
+  <section class="auth-card card">
+    <div class="seg" role="tablist">
+      <button class="seg-btn active" data-tab="teacher" type="button">教师登录</button>
+      <button class="seg-btn" data-tab="student" type="button">学生进入课堂</button>
+    </div>
+
+    <form id="teacherForm" class="auth-form" autocomplete="off">
+      <h2>教师工作台</h2>
+      <label class="field">
+        <span>教师口令</span>
+        <input id="teacherPassword" class="input" type="password" required placeholder="输入课堂管理口令" autocomplete="current-password">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">进入工作台</button>
+      <p class="hint">安全边界说明：教师口令仅以 scrypt 不可逆哈希保存在服务器本机配置中，源码与页面不含明文口令；登录后使用 HttpOnly 会话 Cookie（12 小时过期）。局域网内为 HTTP 明文传输，请仅在可信课堂网络中使用。</p>
+    </form>
+
+    <form id="joinForm" class="auth-form hidden" autocomplete="off">
+      <h2>学生进入课堂</h2>
+      <label class="field">
+        <span>课堂码</span>
+        <input id="joinCode" class="input" maxlength="6" required placeholder="6 位课堂码，如 KM7Q2A" style="text-transform:uppercase;letter-spacing:2px">
+      </label>
+      <div class="row-2">
+        <label class="field">
+          <span>学号</span>
+          <input id="joinNo" class="input" inputmode="numeric" required placeholder="8–12 位数字">
+        </label>
+        <label class="field">
+          <span>姓名</span>
+          <input id="joinName" class="input" required placeholder="与名单一致">
+        </label>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">进入课堂</button>
+      <p class="hint">进入时会校验课堂码、学号与姓名是否在教师导入的名单中；请使用虚构名单进行课堂演示。</p>
+    </form>
+
+    <div id="authMsg" class="form-msg" role="alert"></div>
+  </section>
+</main>
+<script type="module" src="/js/index.mjs"></script>
+</body>
+</html>

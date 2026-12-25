@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>课脉 ClassFlow · 学生端</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="student-body">
+<div class="student-shell">
+  <header class="student-head">
+    <div class="row-between">
+      <h1 id="sRoomTitle">课堂</h1>
+      <span class="code-chip" id="sRoomCode">------</span>
+    </div>
+    <div class="row-between">
+      <span class="who" id="sWho">—</span>
+      <button id="sSyncPill" class="pill pill-idle" type="button" title="点击可立即重连">连接中</button>
+    </div>
+  </header>
+
+  <main class="student-content">
+    <section id="tab-danmaku" class="stu-section">
+      <div class="card">
+        <h3>课堂弹幕</h3>
+        <div id="sMessages" class="danmaku-list">
+          <div class="empty-box">还没有弹幕，来说第一句吧</div>
+        </div>
+        <form id="sMsgForm" class="row-inline">
+          <input id="sMsgInput" class="input" maxlength="200" required placeholder="说点什么…（面向全班展示，请文明发言）" style="flex:1;min-width:180px">
+          <button class="btn btn-primary" type="submit">发送</button>
+        </form>
+        <p class="hint">弹幕全员可见，教师可隐藏；敏感词会触发预警；短时间连发会被限频。</p>
+      </div>
+    </section>
+
+    <section id="tab-answer" class="stu-section hidden">
+      <div class="card" id="sAnswerArea">
+        <div class="empty-box">加载中…</div>
+      </div>
+    </section>
+
+    <section id="tab-rollcall" class="stu-section hidden">
+      <div id="sCallArea">
+        <div class="empty-box">加载中…</div>
+      </div>
+    </section>
+
+    <section id="tab-attend" class="stu-section hidden">
+      <div class="card" id="sAttendArea">
+        <div class="empty-box">加载中…</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="student-tabs">
+    <button class="stu-tab active" data-tab="danmaku" type="button"><span class="dot"></span>互动</button>
+    <button class="stu-tab" data-tab="answer" type="button"><span class="dot"></span>答题</button>
+    <button class="stu-tab" data-tab="rollcall" type="button"><span class="dot"></span>点名</button>
+    <button class="stu-tab" data-tab="attend" type="button"><span class="dot"></span>出勤</button>
+  </nav>
+</div>
+<script type="module" src="/js/student.mjs"></script>
+</body>
+</html>
