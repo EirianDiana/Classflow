@@ -5,7 +5,7 @@
  *   node tools/prep-textbook.mjs [--src <ISAD-main 目录>] [--out <textbook 目录>]
  *
  * 默认从仓库同级的 isad-src/-ISAD-main（课程组发放的 ISAD 教材素材）读取：
- *   html教材/、app.js、style.css、pages/appendix.html、被 HTML/CSS 引用的 images/ 与 media/ 文件、images/ppt/ 全部 PPT 图片
+ *   html教材/、app.js、style.css、pages/appendix.html、被 HTML/CSS 引用的 media/ 资源、images/ppt/ 全部 PPT 图片（共 917 个文件）
  * 并在目标目录写入 index.json（教材目录 + 教材 PPT 分组），供服务端 `/textbook/index.json` 与前端使用。
  * 只做「复制素材 + 生成清单」，不改动教材正文。
  */
